@@ -1,12 +1,12 @@
 # Zaznaczanie i transformacja grupy
 
-[English](GROUP_SELECTION.md) · [Kompilacja](../README.md#build-requirements) · [API backendu](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/GROUP_SELECTION_API.md)
+[English](GROUP_SELECTION.md) · [Kompilacja](../README.md#build) · [API backendu](https://github.com/PanGur25/SpaceNET/blob/main/docs/GROUP_SELECTION_API.md)
 
 ## Instalacja i otwieranie
 
-Podmień razem `SpacerUnionInterface.dll` i `SpacerUnionNet.dll` pochodzące z tej funkcji.
+Podmień razem `SpaceNet_Interface.dll` i `SpaceNet_Union.dll` pochodzące z tej funkcji.
 Interfejs zachowuje .NET Framework 4.0, a backend — x86, v140_xp i Union SDK 1.0l.
-Nadal potrzebne są Gothic, Union i pozostałe pliki uruchomieniowe Spacer.NET.
+Nadal potrzebne są Gothic, Union i pozostałe pliki uruchomieniowe SpaceNet.
 
 Wczytaj świat i włącz **Multi selection mode** na głównym pasku narzędzi.
 Otworzy się osobne okno **Zaznaczanie i transformacja grupy**, które nie zmniejsza widoku 3D.
@@ -109,9 +109,6 @@ Nie jest to ogólne cofanie usuwania obiektów ani zmiany rodzica.
 
 Dotychczasowa zmiana rodzica nadal jest dostępna: Ctrl+X przygotowuje wybranego globalnego rodzica, a Ctrl+V stosuje go do grupy.
 
-Oba ustawienia kontrolera korzystają z tej samej implementacji transformacji grupy.
-Przeciąganie zewnętrznego gizma dla grupy nie jest zaimplementowane.
-
 ## Gdy coś nie działa
 
 - Sprawdź tryb multi, filtr i to, czy edytor nie jest w trybie gry.
@@ -119,4 +116,4 @@ Przeciąganie zewnętrznego gizma dla grupy nie jest zaimplementowane.
 - Po zmianie świata/hierarchii ponownie zaznacz obiekty; stare migawki cofania są odrzucane.
 - Przy błędzie brakującej funkcji DLL sprawdź, czy podmienione są obie biblioteki z tej samej wersji funkcji.
 
-[Wyniki testów i lista prób w grze](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/VALIDATION.md) rozróżniają weryfikację automatyczną i uruchomienie na rzeczywistym silniku.
+[Wyniki testów i lista prób w grze](https://github.com/PanGur25/SpaceNET/blob/main/docs/VALIDATION.md) rozróżniają weryfikację automatyczną i uruchomienie na rzeczywistym silniku.

@@ -1,12 +1,12 @@
 # Group selection and transforms
 
-[Polski](GROUP_SELECTION.pl.md) · [Build requirements](../README.md#build-requirements) · [Backend API](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/GROUP_SELECTION_API.md)
+[Polski](GROUP_SELECTION.pl.md) · [Build requirements](../README.md#build) · [Backend API](https://github.com/PanGur25/SpaceNET/blob/main/docs/GROUP_SELECTION_API.md)
 
 ## Install and open
 
-Use the matching `SpacerUnionInterface.dll` and `SpacerUnionNet.dll` from this feature.
-Replace both files in the existing Spacer.NET installation. The interface targets .NET Framework 4.0;
-the backend targets x86 with v140_xp and Union SDK 1.0l. Gothic, Union and the remaining Spacer.NET runtime files are still required.
+Use the matching `SpaceNet_Interface.dll` and `SpaceNet_Union.dll` from this feature.
+Replace both files in the existing SpaceNet installation. The interface targets .NET Framework 4.0;
+the backend targets x86 with v140_xp and Union SDK 1.0l. Gothic, Union and the remaining SpaceNet runtime files are still required.
 
 Load a world, then enable **Multi selection mode** on the main toolbar.
 The separate **Group selection and transform** window opens without reducing the viewport.
@@ -74,6 +74,8 @@ These IDs belong to the group-selection API; they are not indices for the indepe
 | 19 | zCTrigger | `zCTrigger` and derived classes |
 | 20 | zCZone | `zCZone` and derived classes |
 | 21 | oCZoneMusic | Music zones |
+| 22 | zCVob | Exact `zCVob` instances only |
+| 23 | zCVob + oCMOB | Exact `zCVob` instances, `oCMOB` and its derived classes |
 
 All filters exclude the active viewport camera, editor helpers, objects marked not to be archived, level-composition geometry and objects outside the current world.
 Changing the filter immediately removes nonmatching members from the current group.
@@ -127,7 +129,6 @@ The existing parent-change workflow remains available: Ctrl+X arms the chosen gl
 | Undo is rejected | Reselect after a world/hierarchy/keyframe change; stale snapshots are discarded |
 | A new export is missing | Install the matching interface/backend pair from this feature |
 
-Both controller settings use this group-transform implementation. Dragging an external-controller gizmo is not implemented for groups.
 Automated renderer tests use an engine double; actual DX7/DX11 and Windows XP runtime validation require separate checks.
 
-See [validation and manual checks](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/VALIDATION.md).
+See [validation and manual checks](https://github.com/PanGur25/SpaceNET/blob/main/docs/VALIDATION.md).

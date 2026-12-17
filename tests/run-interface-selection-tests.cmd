@@ -12,18 +12,18 @@ if not exist "%selection_net40_refs%\mscorlib.dll" (
   exit /b 2
 )
 pushd "%~dp0.."
-if not exist SpacerNET_Interface\bin\x86\Release\SpacerUnionInterface.dll (
+if not exist SpaceNet_Interface\bin\x86\Release\SpaceNet_Interface.dll (
   echo Build the Release x86 interface first.
   popd
   exit /b 2
 )
-if not exist SpacerNET_Interface\bin\tests mkdir SpacerNET_Interface\bin\tests
-cl /nologo /LD /EHsc /W4 /WX /Fo:SpacerNET_Interface\bin\tests\NativeSelectionStub.obj tests\NativeSelectionStub.cpp /link /DEF:tests\NativeSelectionStub.def /OUT:SpacerNET_Interface\bin\tests\SpacerUnionNet.dll /IMPLIB:SpacerNET_Interface\bin\tests\NativeSelectionStub.lib
+if not exist SpaceNet_Interface\bin\tests mkdir SpaceNet_Interface\bin\tests
+cl /nologo /LD /EHsc /W4 /WX /Fo:SpaceNet_Interface\bin\tests\NativeSelectionStub.obj tests\NativeSelectionStub.cpp /link /DEF:tests\NativeSelectionStub.def /OUT:SpaceNet_Interface\bin\tests\SpaceNet_Union.dll /IMPLIB:SpaceNet_Interface\bin\tests\NativeSelectionStub.lib
 if errorlevel 1 (popd & exit /b 1)
-copy /Y SpacerNET_Interface\bin\x86\Release\SpacerUnionInterface.dll SpacerNET_Interface\bin\tests\ >nul
-"%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" /nologo /nostdlib+ /lib:"%selection_net40_refs%" /reference:mscorlib.dll /reference:System.dll /reference:System.Core.dll /platform:x86 /target:exe /out:SpacerNET_Interface\bin\tests\InterfaceSelectionTests.exe /reference:SpacerNET_Interface\bin\tests\SpacerUnionInterface.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll tests\InterfaceSelectionTests.cs
+copy /Y SpaceNet_Interface\bin\x86\Release\SpaceNet_Interface.dll SpaceNet_Interface\bin\tests\ >nul
+"%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" /nologo /nostdlib+ /lib:"%selection_net40_refs%" /reference:mscorlib.dll /reference:System.dll /reference:System.Core.dll /platform:x86 /target:exe /out:SpaceNet_Interface\bin\tests\InterfaceSelectionTests.exe /reference:SpaceNet_Interface\bin\tests\SpaceNet_Interface.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll tests\InterfaceSelectionTests.cs
 if errorlevel 1 (popd & exit /b 1)
-SpacerNET_Interface\bin\tests\InterfaceSelectionTests.exe
+SpaceNet_Interface\bin\tests\InterfaceSelectionTests.exe
 set test_result=%errorlevel%
 popd
 exit /b %test_result%
