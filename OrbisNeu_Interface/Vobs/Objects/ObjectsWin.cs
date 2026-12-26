@@ -73,6 +73,17 @@ namespace SpacerUnion
             UpdateLightWindow(false);
         }
 
+        // Items, effects and models depend on the mods which are on
+        public void ClearResourceLists()
+        {
+            listBoxItems.Items.Clear();
+            listBoxParticles.Items.Clear();
+            groupBoxObjItems.Text = Localizator.Get("groupBoxObjItems");
+            groupBoxPFX.Text = Localizator.Get("groupBoxPFX");
+            listVisualsVDF.Clear();
+            listVisualsWORK.Clear();
+        }
+
         public void UpdateLang()
         {
             //ConsoleEx.WriteLineRed("WinObj:UpdateLang");

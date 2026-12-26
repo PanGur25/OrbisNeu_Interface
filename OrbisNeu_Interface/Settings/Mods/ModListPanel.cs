@@ -8,7 +8,7 @@ using SpacerUnion.Common;
 namespace SpacerUnion.Windows
 {
     // Archives of mods on the page of the settings: a list with check marks and the buttons to add and to remove.
-    // Every change is written at once, the editor connects the archives at its next start.
+    // Every change is written at once. It works when a world is opened, or at once with the button "refresh the world".
     public class ModListPanel : TableLayoutPanel
     {
         private const int ListLines = 6;
@@ -18,6 +18,7 @@ namespace SpacerUnion.Windows
         private readonly CheckedListBox listBox = new CheckedListBox();
         private readonly Button buttonAdd = NewButton();
         private readonly Button buttonRemove = NewButton();
+        private readonly Button buttonReload = NewButton();
         private readonly Label labelHint = NewLabel();
         private readonly Label labelConflict = NewLabel();
 
@@ -50,9 +51,11 @@ namespace SpacerUnion.Windows
             buttons.Margin = new Padding(0);
             buttons.Controls.Add(buttonAdd);
             buttons.Controls.Add(buttonRemove);
+            buttons.Controls.Add(buttonReload);
 
             buttonAdd.Click += delegate { AddFromDialog(); };
             buttonRemove.Click += delegate { RemoveSelected(); };
+            buttonReload.Click += delegate { MainForm.ReloadWorld(); };
 
             Controls.Add(listBox, 0, 0);
             Controls.Add(buttons, 0, 1);
@@ -74,6 +77,7 @@ namespace SpacerUnion.Windows
         {
             buttonAdd.Text = Localizator.Get("MODS_ADD");
             buttonRemove.Text = Localizator.Get("MODS_REMOVE");
+            buttonReload.Text = Localizator.Get("MODS_RELOAD");
             labelHint.Text = Localizator.Get("MODS_RESTART");
             ShowMods(listBox.SelectedIndex);
         }

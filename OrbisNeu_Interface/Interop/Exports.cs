@@ -63,6 +63,15 @@ namespace SpacerUnion.Common
     {
 
         // turns the interface off and on so it does not freeze while the lists are loading
+        // Before the lists are filled again: with another list of mods there are other items, effects, sounds and models
+        [DllExport]
+        public static void ClearResourceLists()
+        {
+            OrbisNeu.objectsWin.ClearResourceLists();
+            OrbisNeu.soundWin.listBoxSound.Items.Clear();
+            OrbisNeu.soundWin.listBoxMusic.Items.Clear();
+        }
+
         [DllExport]
         public static void Export_ToggleUIElement(int elemType, int val)
         {

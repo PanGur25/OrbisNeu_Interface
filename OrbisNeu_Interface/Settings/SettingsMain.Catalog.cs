@@ -199,6 +199,7 @@ namespace SpacerUnion.Windows
             // The captions of these two end with ':' already, so they print the value directly.
             list.Add(TrackBoxOption("vobTransSpeed", "WIN_CONTROLSET_TRANSSPEED", CAT_VOBS, group, 1, 50000, 500));
             list.Add(TrackBoxOption("vobRotSpeed", "WIN_CONTROLSET_ROTSPEED", CAT_VOBS, group, 1, 200));
+            list.Add(CheckOption("blockKeysWithGizmo", "checkBoxBlockKeysWithGizmo", CAT_VOBS, group));
 
             group = "WIN_CONTROLSET_GROUP1";
 

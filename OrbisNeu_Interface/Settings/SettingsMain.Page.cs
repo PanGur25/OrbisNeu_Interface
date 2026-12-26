@@ -579,10 +579,20 @@ namespace SpacerUnion.Windows
             ScrollToSelection();
         }
 
-        // The first entry is "All settings", the rest maps to categories[index - 1].
+        // What the user has chosen stays chosen, even when its section is too close to the end of the page
+        // to reach the top.
         private void ScrollToSelection()
         {
-            int index = navList.SelectedIndex;
+            bool wasSyncing = syncingNav;
+
+            syncingNav = true;
+            ScrollToCategory(navList.SelectedIndex);
+            syncingNav = wasSyncing;
+        }
+
+        // The first entry is "All settings", the rest maps to categories[index - 1].
+        private void ScrollToCategory(int index)
+        {
 
             if (index <= 0)
             {
@@ -861,6 +871,14 @@ namespace SpacerUnion.Windows
                 {
                     current = i + 1;
                 }
+            }
+
+            // A short last section never reaches the top: at the very end of the page it is the one we look at.
+            int lastCategory = categories.FindLastIndex(x => x.Sections.Count != 0);
+
+            if (scrollOffset != 0 && scrollOffset == MaxScroll())
+            {
+                current = lastCategory + 1;
             }
 
             if (navList.SelectedIndex != current)
