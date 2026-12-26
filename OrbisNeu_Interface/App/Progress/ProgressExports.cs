@@ -19,10 +19,7 @@ namespace SpacerUnion
         [DllExport]
         public static void ShowProgress()
         {
-            string title = Imports.Stack_PeekString();
-
-            StartThread();
-            State.Open(title, OrbisNeu.form.Handle);
+            Open(Imports.Stack_PeekString());
         }
 
         [DllExport]
@@ -33,6 +30,18 @@ namespace SpacerUnion
 
         [DllExport]
         public static void CloseProgress()
+        {
+            Close();
+        }
+
+        // For the interface itself: an exported function is there only for the C++ part, a call from C# does not find it
+        internal static void Open(string title)
+        {
+            StartThread();
+            State.Open(title, OrbisNeu.form.Handle);
+        }
+
+        internal static void Close()
         {
             State.Close();
         }

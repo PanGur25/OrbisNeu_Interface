@@ -472,10 +472,13 @@ namespace SpacerUnion.Common
                     }
                 }
 
-                OrbisNeu.form.ResetInterface();
+                bool loadsWorld = currentEntry.actions.Contains(MacrosType.MT_LOAD_WORLD);
 
-
-                Imports.Extern_RunMacrosCmd();
+                using (loadsWorld ? new ProgressScope("PROGRESS_LOAD_WORLD") : null)
+                {
+                    OrbisNeu.form.ResetInterface();
+                    Imports.Extern_RunMacrosCmd();
+                }
 
 
 

@@ -89,9 +89,12 @@ namespace SpacerUnion
             OrbisNeu.form.MainMenuInterfaceToggle(false);
             this.Enabled = false;
 
-            OrbisNeu.form.ResetInterface();
+            using (new ProgressScope("PROGRESS_COMPILE_WORLD"))
+            {
+                OrbisNeu.form.ResetInterface();
 
-            Imports.Extern_CompileWorld(type);
+                Imports.Extern_CompileWorld(type);
+            }
 
             Utils.PrintTimeInfo("WIN_COMPWORLD_TIME", s.Elapsed.Ticks);
             // OrbisNeu.form.AddText(Localizator.Get("WIN_COMPWORLD_LEVELCOMPO"));

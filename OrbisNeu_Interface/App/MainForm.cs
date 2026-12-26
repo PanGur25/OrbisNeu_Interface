@@ -212,10 +212,23 @@ namespace SpacerUnion
             CloseApp();
         }
 
+        /// <summary>Thousands of objects go much faster while the list is not drawn</summary>
+        private static void ClearTree(TreeView tree)
+        {
+            Helper.BeginUpdateFast(tree);
+
+            try { tree.Nodes.Clear(); }
+            finally { Helper.EndUpdateFast(tree); }
+        }
+
+        /// <summary>
+        /// Empties the windows before another world is opened. With a big world it takes seconds:
+        /// a caller that goes on with long work opens a ProgressScope first.
+        /// </summary>
         public void ResetInterface()
         {
             ObjTree.globalEntries.Clear();
-            OrbisNeu.objTreeWin.globalTree.Nodes.Clear();
+            ClearTree(OrbisNeu.objTreeWin.globalTree);
             //OrbisNeu.objTreeWin.matTree.Nodes.Clear();
             OrbisNeu.objTreeWin.quickTree.Nodes.Clear();
             OrbisNeu.objectsWin.BlockInterfaceWhileCameraMoving(false);

@@ -51,15 +51,18 @@ namespace SpacerUnion
             }
 
            
-            OrbisNeu.form.ResetInterface();
+            using (new ProgressScope("PROGRESS_LOAD_WORLD"))
+            {
+                OrbisNeu.form.ResetInterface();
 
-            OrbisNeu.form.AddText(fileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
-            ConsoleEx.WriteLineGreen(fileName + " " + Localizator.Get("isLoading"));
+                OrbisNeu.form.AddText(fileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
+                ConsoleEx.WriteLineGreen(fileName + " " + Localizator.Get("isLoading"));
 
-            OrbisNeu.form.currentWorldName = fileName;
+                OrbisNeu.form.currentWorldName = fileName;
 
-            Imports.Stack_PushString(path);
-            Imports.Extern_LoadWorld();
+                Imports.Stack_PushString(path);
+                Imports.Extern_LoadWorld();
+            }
 
             s.Stop();
 
@@ -142,19 +145,22 @@ namespace SpacerUnion
                 Stopwatch s = new Stopwatch();
                 s.Start();
 
-                ResetInterface();
+                using (new ProgressScope("PROGRESS_LOAD_WORLD"))
+                {
+                    ResetInterface();
 
-                OrbisNeu.form.AddText(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
-                ConsoleEx.WriteLineGreen(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"));
+                    OrbisNeu.form.AddText(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
+                    ConsoleEx.WriteLineGreen(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"));
 
-                currentWorldName = openFileDialog.SafeFileName;
+                    currentWorldName = openFileDialog.SafeFileName;
 
-                Imports.Stack_PushInt(openFileDialog.FilterIndex);
-                Imports.Stack_PushString(filePath);
+                    Imports.Stack_PushInt(openFileDialog.FilterIndex);
+                    Imports.Stack_PushString(filePath);
 
-                MainMenuInterfaceToggle(false);
-                Imports.Extern_LoadWorld();
-                MainMenuInterfaceToggle(true);
+                    MainMenuInterfaceToggle(false);
+                    Imports.Extern_LoadWorld();
+                    MainMenuInterfaceToggle(true);
+                }
                 s.Stop();
 
 
@@ -413,63 +419,66 @@ namespace SpacerUnion
                 Imports.Stack_PushString("meshPath");
                 Imports.Extern_SetSettingStr();
 
-                ResetInterface();
-                UpdateSpacerCaption(openFileDialog.SafeFileName);
+                using (new ProgressScope("PROGRESS_LOAD_MESH"))
+                {
+                    ResetInterface();
+                    UpdateSpacerCaption(openFileDialog.SafeFileName);
 
-                MainMenuInterfaceToggle(false);
-                sAll.Start();
+                    MainMenuInterfaceToggle(false);
+                    sAll.Start();
 
                
 
-                Stopwatch s = new Stopwatch();
+                    Stopwatch s = new Stopwatch();
 
-                foreach (string filePath in openFileDialog.FileNames)
-                { 
-                    s.Reset();
-                    s.Start();
+                    foreach (string filePath in openFileDialog.FileNames)
+                    { 
+                        s.Reset();
+                        s.Start();
 
-                    string fileNameCurrent = Path.GetFileName(filePath).ToUpper();
+                        string fileNameCurrent = Path.GetFileName(filePath).ToUpper();
 
-                    if (!fileNameCurrent.EndsWith(".3DS"))
-                    {
-                        continue;
+                        if (!fileNameCurrent.EndsWith(".3DS"))
+                        {
+                            continue;
+                        }
+
+                        OrbisNeu.form.AddText(fileNameCurrent + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
+
+                        currentWorldName = fileNameCurrent;
+
+                        if (firstMesh)
+                        {
+                            firstMesh = false;
+
+                            Imports.Stack_PushString(filePath);
+                            Imports.Extern_LoadMesh();
+                        }
+                        else
+                        {
+                            Imports.Stack_PushString(filePath);
+                            Imports.Extern_MergeMesh();
+                        }
+
+                        countLoaded++;
+
+
+
+                        s.Stop();
+
+                        Utils.PrintTimeInfo("loadMeshTime", s.Elapsed.Ticks);
+
                     }
 
-                    OrbisNeu.form.AddText(fileNameCurrent + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
 
-                    currentWorldName = fileNameCurrent;
-
-                    if (firstMesh)
-                    {
-                        firstMesh = false;
-
-                        Imports.Stack_PushString(filePath);
-                        Imports.Extern_LoadMesh();
-                    }
-                    else
-                    {
-                        Imports.Stack_PushString(filePath);
-                        Imports.Extern_MergeMesh();
-                    }
-
-                    countLoaded++;
-
-
-
-                    s.Stop();
-
-                    Utils.PrintTimeInfo("loadMeshTime", s.Elapsed.Ticks);
-
+                    MainMenuInterfaceToggle(true);
                 }
-
-
-                MainMenuInterfaceToggle(true);
                 sAll.Stop();
 
                 if (countLoaded > 1)
                 {
                     OrbisNeu.form.AddText("==============");
-                    Utils.PrintTimeInfo("loadMeshTimeAll", s.Elapsed.Ticks);
+                    Utils.PrintTimeInfo("loadMeshTimeAll", sAll.Elapsed.Ticks);
                 }
                 
 
@@ -536,15 +545,18 @@ namespace SpacerUnion
                 Stopwatch sAll = new Stopwatch();
                 sAll.Start();
                 MainMenuInterfaceToggle(false);
-                ResetInterface();
+                using (new ProgressScope("PROGRESS_MERGE_WORLD"))
+                {
+                    ResetInterface();
 
 
-                OrbisNeu.form.AddText(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
+                    OrbisNeu.form.AddText(openFileDialog.SafeFileName + " " + Localizator.Get("isLoading"), Color.FromArgb(255, 255, 0, 0));
 
-                currentWorldName = openFileDialog.SafeFileName;
+                    currentWorldName = openFileDialog.SafeFileName;
 
-                Imports.Stack_PushString(filePath);
-                Imports.Extern_MergeZen();
+                    Imports.Stack_PushString(filePath);
+                    Imports.Extern_MergeZen();
+                }
 
                 sAll.Stop();
 

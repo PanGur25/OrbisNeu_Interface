@@ -142,6 +142,7 @@
       <DependentUpon>KeysForm.cs</DependentUpon>
     </Compile>
     <Compile Include="App\Progress\ProgressExports.cs" />
+    <Compile Include="App\Progress\ProgressScope.cs" />
     <Compile Include="App\Progress\ProgressState.cs" />
     <Compile Include="App\Progress\ProgressWindow.cs">
       <SubType>Form</SubType>
