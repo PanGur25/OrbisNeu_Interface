@@ -1,4 +1,4 @@
-LIBRARY SpaceNet_Union
+LIBRARY OrbisNeu_Union
 EXPORTS
     Extern_ChangeMultiSelection
     Extern_GetMultiSelectionVobs

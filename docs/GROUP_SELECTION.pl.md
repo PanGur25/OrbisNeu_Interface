@@ -4,9 +4,9 @@
 
 ## Instalacja i otwieranie
 
-Podmień razem `SpaceNet_Interface.dll` i `SpaceNet_Union.dll` pochodzące z tej funkcji.
+Podmień razem `OrbisNeu_Interface.dll` i `OrbisNeu_Union.dll` pochodzące z tej funkcji.
 Interfejs zachowuje .NET Framework 4.0, a backend — x86, v140_xp i Union SDK 1.0l.
-Nadal potrzebne są Gothic, Union i pozostałe pliki uruchomieniowe SpaceNet.
+Nadal potrzebne są Gothic, Union i pozostałe pliki uruchomieniowe OrbisNeu.
 
 Wczytaj świat i włącz **Multi selection mode** na głównym pasku narzędzi.
 Otworzy się osobne okno **Zaznaczanie i transformacja grupy**, które nie zmniejsza widoku 3D.

@@ -9,17 +9,17 @@ using System.Windows.Forms;
 using SpacerUnion;
 using SpacerUnion.Common;
 class InterfaceSelectionTests {
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern float Test_GetOffset(int axis);
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern float Test_GetAngle(int axis);
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetFilter();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetThrough();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetUndo();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetMode();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetWorkMode();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetLastAction();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern void Test_SetPlaying(int value);
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetSingleSelectCalls();
-    [DllImport("SpaceNet_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetSelectionCalls();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern float Test_GetOffset(int axis);
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern float Test_GetAngle(int axis);
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetFilter();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetThrough();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetUndo();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetMode();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetWorkMode();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetLastAction();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern void Test_SetPlaying(int value);
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetSingleSelectCalls();
+    [DllImport("OrbisNeu_Union.dll",CallingConvention=CallingConvention.Cdecl)]static extern int Test_GetSelectionCalls();
     [DllImport("user32.dll")]static extern IntPtr SendMessage(IntPtr window,int message,IntPtr wParam,IntPtr lParam);
     [DllImport("user32.dll")]static extern bool PostMessage(IntPtr window,int message,IntPtr wParam,IntPtr lParam);
     static int checks;
@@ -62,7 +62,7 @@ class InterfaceSelectionTests {
                     Check(Field<Label>(dialog,"cameraHelp").Text.Contains("PPM")
                         &&Field<Label>(dialog,"cameraHelp").Text.Contains("zachowuje"),"Controls describe camera and safe viewport activation");
                     var filter=Field<ComboBox>(dialog,"filter");
-                    Check(filter.Items.Count==22,"Complete filter list");
+                    Check(filter.Items.Count==24,"Complete filter list");
                     Check(filter.Items[4].ToString()=="Tylko VOB (bez item i mover)","VOB semantics preserved");
                     Check(filter.Items[10].ToString()=="oCMobInter"&&filter.Items[19].ToString()=="zCTrigger","Distinct interactive and trigger filters");
                     Check(filter.Items[21].ToString()=="oCZoneMusic","Music zones included");
@@ -90,7 +90,7 @@ class InterfaceSelectionTests {
                     dialog.UpdateLanguage();
                     Check(Field<GroupBox>(dialog,"controlsGroup").Text=="Controls"
                         &&Field<Label>(dialog,"cameraHelp").Text.Contains("first left click"),"Control descriptions follow the selected language");
-                    Check(mode.SelectedIndex==1&&filter.SelectedIndex==21&&delta[1].Value==90,"Localization preserves mode, filter and angles");
+                    Check(mode.SelectedIndex==1&&filter.SelectedIndex==23&&delta[1].Value==90,"Localization preserves mode, filter and angles");
                     typeof(Localizator).GetField("curLang",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,LangEnum.PL);
                     dialog.UpdateLanguage();
                     // Create native child handles off-screen and transparent for a real layout preview.
@@ -112,9 +112,9 @@ class InterfaceSelectionTests {
                     Check(!Field<Button>(dialog,"apply").Enabled&&!mode.Enabled&&!delta[0].Enabled,"Play mode blocks transforms");
                     Test_SetPlaying(0);dialog.RefreshState();Click(Field<Button>(dialog,"clear"));
                     Check(Field<Label>(dialog,"selectedCount").Text=="Zaznaczono: 0"&&!Field<Button>(dialog,"apply").Enabled,"Empty selection blocks apply");
-                    SpaceNet.form=form;
+                    OrbisNeu.form=form;
                     using(var objects=new ObjTree()){
-                        SpaceNet.objTreeWin=objects;
+                        OrbisNeu.objTreeWin=objects;
                         try {
                             var tree=objects.globalTree;
                             var quick=objects.quickTree;
@@ -188,18 +188,23 @@ class InterfaceSelectionTests {
                             using(var vobWindow=new VobListForm())
                                 Check(vobWindow.listBoxVobs.GetType()==typeof(ListBox)&&vobWindow.listBoxVobs.SelectionMode==SelectionMode.One,"Separate VOB List retains its original control and behavior");
                             multiButton.Checked=true;
-                        }finally {SpaceNet.objTreeWin=null;ObjTree.previousSelectedNode=null;}
+                        }finally {OrbisNeu.objTreeWin=null;ObjTree.previousSelectedNode=null;}
                     }
                     var closing=new FormClosingEventArgs(CloseReason.UserClosing,false);
                     typeof(Form).GetMethod("OnFormClosing",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(dialog,new object[]{closing});
                     Check(closing.Cancel&&!dialog.IsDisposed&&!multiButton.Checked&&Test_GetWorkMode()==0,"Closing exits group mode and retains reusable window");
                 }finally {
-                    SpaceNet.form=null;
+                    OrbisNeu.form=null;
                     Field<System.Windows.Forms.Timer>(form,"multiSelectionTimer").Stop();
                     Field<System.Windows.Forms.Timer>(form,"multiSelectionTimer").Dispose();
                     Field<System.Windows.Forms.Timer>(form,"timerStatusBar").Stop();dialog.Dispose();
                 }
             }
+            var mods=ModList.Parse(@"+Data\ModVDF\A.mod|-Data\ModVDF\B.mod||broken|+data\modvdf\a.mod");
+            Check(mods.Count==2&&mods[0].Enabled&&!mods[1].Enabled&&mods[1].Name=="B.mod","List of mods skips empty, broken and repeated entries");
+            Check(ModList.Format(mods)==@"+Data\ModVDF\A.mod|-Data\ModVDF\B.mod"&&ModList.CountEnabled(mods)==1,"List of mods is written back as it was read");
+            Check(ModList.Parse(null).Count==0&&ModList.Format(ModList.Parse(""))=="","Empty list of mods");
+            Check(ModList.FromGameFolder(@"C:\Game",@"c:\game\Data\X.mod")==@"Data\X.mod"&&ModList.FromGameFolder(@"C:\Game",@"C:\Game2\X.mod")==null,"Path of a mod begins in the folder of the game");
             Console.WriteLine("PASS: "+checks+" floating-window/native interop checks (hidden form, Polish locale)");
             return 0;
         }catch(Exception e){Console.Error.WriteLine(e);return 1;}

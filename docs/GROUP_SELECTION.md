@@ -4,9 +4,9 @@
 
 ## Install and open
 
-Use the matching `SpaceNet_Interface.dll` and `SpaceNet_Union.dll` from this feature.
-Replace both files in the existing SpaceNet installation. The interface targets .NET Framework 4.0;
-the backend targets x86 with v140_xp and Union SDK 1.0l. Gothic, Union and the remaining SpaceNet runtime files are still required.
+Use the matching `OrbisNeu_Interface.dll` and `OrbisNeu_Union.dll` from this feature.
+Replace both files in the existing OrbisNeu installation. The interface targets .NET Framework 4.0;
+the backend targets x86 with v140_xp and Union SDK 1.0l. Gothic, Union and the remaining OrbisNeu runtime files are still required.
 
 Load a world, then enable **Multi selection mode** on the main toolbar.
 The separate **Group selection and transform** window opens without reducing the viewport.
