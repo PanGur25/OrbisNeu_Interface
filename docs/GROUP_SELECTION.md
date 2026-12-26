@@ -1,6 +1,6 @@
 # Group selection and transforms
 
-[Polski](GROUP_SELECTION.pl.md) · [Build requirements](../README.md#build) · [Backend API](https://github.com/PanGur25/SpaceNET/blob/main/docs/GROUP_SELECTION_API.md)
+[Polski](GROUP_SELECTION.pl.md) · [Build requirements](../README.md#build) · [Backend API](https://github.com/PanGur25/OrbisNeu/blob/main/docs/GROUP_SELECTION_API.md)
 
 ## Install and open
 
@@ -131,4 +131,4 @@ The existing parent-change workflow remains available: Ctrl+X arms the chosen gl
 
 Automated renderer tests use an engine double; actual DX7/DX11 and Windows XP runtime validation require separate checks.
 
-See [validation and manual checks](https://github.com/PanGur25/SpaceNET/blob/main/docs/VALIDATION.md).
+See [validation and manual checks](https://github.com/PanGur25/OrbisNeu/blob/main/docs/VALIDATION.md).

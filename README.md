@@ -3,7 +3,10 @@
 Windows of **OrbisNeu**, a world editor for Gothic 1, Gothic Sequel and Gothic 2: Night of the Raven.
 C#, .NET Framework 4. Builds `OrbisNeu_Interface.dll`, one for all three games.
 
-The editor itself and the installation: [OrbisNeu_Union](https://github.com/PanGur25/SpaceNET). The list of changes is there too.
+The editor itself and the installation: [OrbisNeu_Union](https://github.com/PanGur25/OrbisNeu). The list of changes is there too.
+
+> **This interface is temporary.** OrbisNeu will move to a new interface of its own. Until then this one is kept working
+> together with the editor, without large changes.
 
 ## Build
 

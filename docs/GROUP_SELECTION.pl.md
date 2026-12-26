@@ -1,6 +1,6 @@
 # Zaznaczanie i transformacja grupy
 
-[English](GROUP_SELECTION.md) · [Kompilacja](../README.md#build) · [API backendu](https://github.com/PanGur25/SpaceNET/blob/main/docs/GROUP_SELECTION_API.md)
+[English](GROUP_SELECTION.md) · [Kompilacja](../README.md#build) · [API backendu](https://github.com/PanGur25/OrbisNeu/blob/main/docs/GROUP_SELECTION_API.md)
 
 ## Instalacja i otwieranie
 
@@ -116,4 +116,4 @@ Dotychczasowa zmiana rodzica nadal jest dostępna: Ctrl+X przygotowuje wybranego
 - Po zmianie świata/hierarchii ponownie zaznacz obiekty; stare migawki cofania są odrzucane.
 - Przy błędzie brakującej funkcji DLL sprawdź, czy podmienione są obie biblioteki z tej samej wersji funkcji.
 
-[Wyniki testów i lista prób w grze](https://github.com/PanGur25/SpaceNET/blob/main/docs/VALIDATION.md) rozróżniają weryfikację automatyczną i uruchomienie na rzeczywistym silniku.
+[Wyniki testów i lista prób w grze](https://github.com/PanGur25/OrbisNeu/blob/main/docs/VALIDATION.md) rozróżniają weryfikację automatyczną i uruchomienie na rzeczywistym silniku.
