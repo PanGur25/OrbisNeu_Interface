@@ -228,7 +228,12 @@
     <Compile Include="Report\SearchErrorsForm.Designer.cs">
       <DependentUpon>SearchErrorsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Settings\Mods\ModFiles.cs" />
     <Compile Include="Settings\Mods\ModList.cs" />
+    <Compile Include="Settings\Mods\ModNode.cs" />
+    <Compile Include="Settings\Mods\ModTreeView.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Settings\Mods\ModListPanel.cs">
       <SubType>Component</SubType>
     </Compile>

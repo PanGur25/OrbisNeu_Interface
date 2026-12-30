@@ -453,6 +453,9 @@ namespace SpacerUnion.Windows
             row = new string[] { "VOB_TURN", Localizator.Get("VOB_TURN"), "" };
             dataGridKeys.Rows.Add(row);
 
+            row = new string[] { "VOB_SCALE", Localizator.Get("VOB_SCALE"), "" };
+            dataGridKeys.Rows.Add(row);
+
             row = new string[] { "VOB_GRAB_X", Localizator.Get("VOB_GRAB_X"), "" };
             dataGridKeys.Rows.Add(row);
 

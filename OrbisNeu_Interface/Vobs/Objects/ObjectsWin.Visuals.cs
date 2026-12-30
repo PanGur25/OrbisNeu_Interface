@@ -106,6 +106,9 @@ namespace SpacerUnion
 
             //UnionNET.partWin.labelSearchVisual.Text = "Поиск визуала. Всего: " + listVisualsVDF.Count + "/" + listVisualsWORK.Count;
             OrbisNeu.objectsWin.labelAllModels.Text = Localizator.Get("WIN_OBJ_ALLMODELS") + ": " + listVisualsVDF.Count + "/" + listVisualsWORK.Count;
+
+            // new files belong to the search which is on the screen
+            if (OrbisNeu.objectsWin.textBoxVisuals.Text.Length > 0) OrbisNeu.objectsWin.HandleTextChangeVisualSearch();
         }
 
         static int deep = 0;

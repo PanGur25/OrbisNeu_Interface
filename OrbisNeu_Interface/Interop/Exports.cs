@@ -62,7 +62,21 @@ namespace SpacerUnion.Common
     public class Exports
     {
 
-        // turns the interface off and on so it does not freeze while the lists are loading
+        // Resources of the open scene have changed. Returns 1 if the scene should get the new ones
+        [DllExport]
+        public static int AskSceneRefresh()
+        {
+            return MessageBox.Show(Form.ActiveForm, Localizator.Get("SCENE_ASK_REFRESH"), Localizator.Get("confirmation"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes ? 1 : 0;
+        }
+
+        [DllExport]
+        public static void ClearVisualsList()
+        {
+            ObjectsWin.listVisualsVDF.Clear();
+            ObjectsWin.listVisualsWORK.Clear();
+        }
+
         // Before the lists are filled again: with another list of mods there are other items, effects, sounds and models
         [DllExport]
         public static void ClearResourceLists()
