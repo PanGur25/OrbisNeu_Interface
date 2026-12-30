@@ -8,7 +8,7 @@ namespace SpacerUnion.Windows
 {
     // Archives of mods on the page of the settings: a tree with check marks and folders, the buttons are below it.
     // A folder which is off switches off everything in it, the marks inside stay as they were.
-    // Every change is written at once. It works when a world is opened, or at once with the button "refresh the world".
+    // Every change is written at once. The files come to the open scene at once, scripts with the next opened world.
     public class ModListPanel : TableLayoutPanel
     {
         private const int ListLines = 9;
@@ -17,7 +17,6 @@ namespace SpacerUnion.Windows
         private readonly Button buttonAdd = NewButton();
         private readonly Button buttonFolder = NewButton();
         private readonly Button buttonRemove = NewButton();
-        private readonly Button buttonReload = NewButton();
         private readonly ToolStripMenuItem menuFolder = new ToolStripMenuItem();
         private readonly ToolStripMenuItem menuRename = new ToolStripMenuItem();
         private readonly ToolStripMenuItem menuRemove = new ToolStripMenuItem();
@@ -50,12 +49,10 @@ namespace SpacerUnion.Windows
             buttons.Controls.Add(buttonAdd);
             buttons.Controls.Add(buttonFolder);
             buttons.Controls.Add(buttonRemove);
-            buttons.Controls.Add(buttonReload);
 
             buttonAdd.Click += delegate { AddFromDialog(); };
             buttonFolder.Click += delegate { AddFolder(); };
             buttonRemove.Click += delegate { RemoveSelected(); };
-            buttonReload.Click += delegate { MainForm.ReloadWorld(); };
 
             Controls.Add(tree, 0, 0);
             Controls.Add(buttons, 0, 1);
@@ -78,7 +75,6 @@ namespace SpacerUnion.Windows
             buttonAdd.Text = Localizator.Get("MODS_ADD");
             buttonFolder.Text = menuFolder.Text = Localizator.Get("MODS_NEW_FOLDER");
             buttonRemove.Text = menuRemove.Text = Localizator.Get("MODS_REMOVE");
-            buttonReload.Text = Localizator.Get("MODS_RELOAD");
             menuRename.Text = Localizator.Get("MODS_RENAME");
             labelHint.Text = Localizator.Get("MODS_RESTART");
             ShowMods(tree.SelectedMod);

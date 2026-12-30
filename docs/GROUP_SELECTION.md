@@ -92,14 +92,15 @@ Default viewport shortcuts are shown below. Existing key settings can override t
 | Input | Translation mode | Rotation mode |
 | --- | --- | --- |
 | 1 / 2 | Switch to translation / rotation | Switch to translation / rotation |
-| W / S | Move forward/backward relative to the horizontal camera direction | Rotate about world X |
-| A / D | Move left/right relative to the horizontal camera direction | Rotate about world Z |
-| Space / X | Move up/down | — |
-| Q / E | — | Rotate about world Y |
+| Number pad 8 / 2, Home / End | Move forward/backward relative to the horizontal camera direction | Rotate about world Z |
+| Number pad 4 / 6, Delete / Page Down | Move left/right relative to the horizontal camera direction | Rotate about world X |
+| E / Q | Move up/down | — |
+| Number pad 7 / 9, Insert / Page Up | — | Rotate about world Y |
 | Shift | 10 times faster | 3 times faster |
 | Ctrl | 10 times slower | 10 times slower |
 | Hold RMB | Control the camera instead of transforming the group | Control the camera instead of transforming the group |
-| Ctrl+Z | Undo the last group transform | Undo the last group transform |
+| X | Remove the group | Remove the group |
+| Ctrl+Z / Ctrl+Y | Undo / redo | Undo / redo |
 
 Offsets must be finite and within ±1,000,000 per axis. Angles must be finite and within ±3,600 degrees per axis per request.
 Numeric input is reset when switching transform modes; changing language preserves the current mode and values.
@@ -112,13 +113,12 @@ Selected mover keyframe positions and orientations follow the group; unselected 
 Waypoint network positions, camera splines and PFX bounds are refreshed.
 The existing setting that blocks movement of objects with children is respected for the entire operation.
 
-**Undo operation** or Ctrl+Z restores positions, orientations and mover keyframes.
-One continuous keyboard gesture is one history entry; one numeric action is another. At most 32 group operations are stored.
-Clearing membership with **Clear selection** retains valid transform history. Leaving group mode, deleting an object or resetting the world invalidates it.
-Undo rejects a different world, changed parent/child relationships or a changed mover-keyframe count.
-This history covers group translation/rotation; it is not a general editor undo for deletion or reparenting.
+**Undo operation** or Ctrl+Z restores positions, orientations and mover keyframes, Ctrl+Y makes the change again.
+One continuous keyboard gesture is one history entry; one numeric action is another.
+The group shares its history with the rest of the editor: removing the group and changing its parent are undone the same way.
+The last 200 steps are kept, also after leaving group mode. Opening another world clears them.
 
-The existing parent-change workflow remains available: Ctrl+X arms the chosen global parent, then Ctrl+V applies it to the group.
+The existing parent-change workflow remains available: Ctrl+K arms the chosen global parent, then Ctrl+V applies it to the group.
 
 ## Limits and troubleshooting
 
@@ -126,7 +126,6 @@ The existing parent-change workflow remains available: Ctrl+X arms the chosen gl
 | --- | --- |
 | An object does not join the group | Enable group mode, leave play mode and check the group filter |
 | Movement is rejected for a hierarchy | Check the existing block-movement-of-objects-with-children setting |
-| Undo is rejected | Reselect after a world/hierarchy/keyframe change; stale snapshots are discarded |
 | A new export is missing | Install the matching interface/backend pair from this feature |
 
 Automated renderer tests use an engine double; actual DX7/DX11 and Windows XP runtime validation require separate checks.

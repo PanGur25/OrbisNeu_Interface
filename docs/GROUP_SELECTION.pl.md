@@ -79,14 +79,15 @@ Obrót stosuje kąty w stopniach kolejno wokół osi świata X, Y i Z.
 | Skrót domyślny w widoku 3D | Przesuwanie | Rotacja |
 | --- | --- | --- |
 | 1 / 2 | Przełączenie na przesuwanie / obrót | Przełączenie na przesuwanie / obrót |
-| W / S | Przód / tył względem poziomego kierunku kamery | Obrót wokół X |
-| A / D | Lewo / prawo względem poziomego kierunku kamery | Obrót wokół Z |
-| Spacja / X | Góra / dół | — |
-| Q / E | — | Obrót wokół Y |
+| Klawiatura numeryczna 8 / 2, Home / End | Przód / tył względem poziomego kierunku kamery | Obrót wokół Z |
+| Klawiatura numeryczna 4 / 6, Delete / Page Down | Lewo / prawo względem poziomego kierunku kamery | Obrót wokół X |
+| E / Q | Góra / dół | — |
+| Klawiatura numeryczna 7 / 9, Insert / Page Up | — | Obrót wokół Y |
 | Shift | 10 razy szybciej | 3 razy szybciej |
 | Ctrl | 10 razy wolniej | 10 razy wolniej |
 | Przytrzymany PPM | Sterowanie kamerą | Sterowanie kamerą |
-| Ctrl+Z | Cofnięcie transformacji grupy | Cofnięcie transformacji grupy |
+| X | Usunięcie grupy | Usunięcie grupy |
+| Ctrl+Z / Ctrl+Y | Cofnij / ponów | Cofnij / ponów |
 
 Skróty klawiatury można zmienić w istniejących ustawieniach edytora.
 Dozwolone przesunięcie wynosi ±1 000 000 na oś, a kąt — ±3 600 stopni na oś w jednej operacji. Wartości muszą być skończone.
@@ -100,20 +101,17 @@ Klatki movera zaznaczonego do przesuwania lub obrotu podążają za grupą; tras
 Odświeżane są pozycje sieci waypointów, splajny kamer i granice PFX.
 Istniejąca blokada przesuwania obiektów z dziećmi obowiązuje dla całej operacji.
 
-Przycisk **Cofnij operację** i Ctrl+Z przywracają pozycje, orientacje oraz klatki moverów.
+Przycisk **Cofnij operację** i Ctrl+Z przywracają pozycje, orientacje oraz klatki moverów, a Ctrl+Y ponawia zmianę.
 Jedno ciągłe przytrzymanie klawiszy tworzy jedną operację; każde zatwierdzenie liczb — osobną.
-Historia przechowuje do 32 transformacji grupy. Przycisk **Odznacz** zachowuje prawidłową historię.
-Wyjście z trybu grupowego, usunięcie obiektu i reset świata ją unieważniają.
-Cofanie jest odrzucane po zmianie świata, hierarchii lub liczby klatek movera.
-Nie jest to ogólne cofanie usuwania obiektów ani zmiany rodzica.
+Grupa ma wspólną historię z resztą edytora: usunięcie grupy i zmianę rodzica cofa się tak samo.
+Historia przechowuje 200 ostatnich kroków, także po wyjściu z trybu grupowego. Otwarcie innego świata ją czyści.
 
-Dotychczasowa zmiana rodzica nadal jest dostępna: Ctrl+X przygotowuje wybranego globalnego rodzica, a Ctrl+V stosuje go do grupy.
+Dotychczasowa zmiana rodzica nadal jest dostępna: Ctrl+K przygotowuje wybranego globalnego rodzica, a Ctrl+V stosuje go do grupy.
 
 ## Gdy coś nie działa
 
 - Sprawdź tryb multi, filtr i to, czy edytor nie jest w trybie gry.
 - Przy odrzuceniu ruchu hierarchii sprawdź opcję blokującą przesuwanie obiektów z dziećmi.
-- Po zmianie świata/hierarchii ponownie zaznacz obiekty; stare migawki cofania są odrzucane.
 - Przy błędzie brakującej funkcji DLL sprawdź, czy podmienione są obie biblioteki z tej samej wersji funkcji.
 
 [Wyniki testów i lista prób w grze](https://github.com/PanGur25/OrbisNeu/blob/main/docs/VALIDATION.md) rozróżniają weryfikację automatyczną i uruchomienie na rzeczywistym silniku.

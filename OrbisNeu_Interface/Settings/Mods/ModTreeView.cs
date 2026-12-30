@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using SpacerUnion.Common;
 
@@ -10,12 +11,17 @@ namespace SpacerUnion.Windows
     // The dragging is done by hand: that of Windows Forms needs OLE in the thread of the game.
     public class ModTreeView : TreeView
     {
+        private const int WmPaint = 0x000F;
         private const int WmLButtonDblClk = 0x0203;
+        private const int TvmSetExtendedStyle = 0x112C;
+        private const int TvsExDoubleBuffer = 0x0004;
 
         private TreeNode pressed;       // the line under the mouse button
         private Point pressedAt;
         private bool dragging;
         private DropPlace drop;
+        private DragGhost ghost;        // the carried line at the mouse
+        private Color oldColor;
 
         // Where the carried line will land
         private class DropPlace
@@ -60,7 +66,21 @@ namespace SpacerUnion.Windows
             }
 
             base.WndProc(ref m);
+
+            if (m.Msg == WmPaint && drop != null)
+            {
+                DrawDrop();
+            }
         }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            SendMessage(Handle, TvmSetExtendedStyle, (IntPtr)TvsExDoubleBuffer, (IntPtr)TvsExDoubleBuffer); // no flicker
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
@@ -92,9 +112,21 @@ namespace SpacerUnion.Windows
 
         private void BeginCarry()
         {
+            if (dragging)
+            {
+                return;
+            }
+
             dragging = true;
             Capture = true;
             Focus(); // for Esc
+
+            oldColor = pressed.ForeColor;
+            pressed.ForeColor = Theme.FgMuted; // its old place
+
+            ghost = new DragGhost(pressed.Text, Font);
+            ghost.Follow(Cursor.Position, true);
+            ghost.Show(FindForm());
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -111,6 +143,7 @@ namespace SpacerUnion.Windows
             {
                 ScrollAtEdge(e.Y);
                 ShowDrop(FindPlace(e.Location));
+                ghost.Follow(PointToScreen(e.Location), drop != null);
             }
         }
 
@@ -153,6 +186,13 @@ namespace SpacerUnion.Windows
         private void StopDragging()
         {
             bool was = dragging;
+
+            if (ghost != null)
+            {
+                pressed.ForeColor = oldColor;
+                ghost.Dispose();
+                ghost = null;
+            }
 
             pressed = null;
             dragging = false;
@@ -257,34 +297,46 @@ namespace SpacerUnion.Windows
             }
 
             drop = place;
-            Refresh(); // removes the old mark
+            Invalidate();
+        }
 
-            if (place == null)
-            {
-                return;
-            }
+        // The mark is a part of every painting: it stays when the list paints itself anew
+        private void DrawDrop()
+        {
+            const int Dot = 4;
 
             using (Graphics graphics = CreateGraphics())
             using (Pen pen = new Pen(Theme.Accent, 2))
+            using (Brush solid = new SolidBrush(Theme.Accent))
+            using (Brush pale = new SolidBrush(Color.FromArgb(70, Theme.Accent)))
             {
-                if (place.Line == null)
+                int left = 2;
+                int y;
+
+                if (drop.Line == null)
                 {
                     TreeNode last = LastVisible();
-                    int end = last == null ? 1 : last.Bounds.Bottom;
-                    graphics.DrawLine(pen, 2, end, ClientSize.Width - 2, end);
-                    return;
+                    y = last == null ? 1 : last.Bounds.Bottom;
                 }
-
-                Rectangle line = place.Line.Bounds;
-
-                if (place.Inside)
+                else
                 {
-                    graphics.DrawRectangle(pen, line.Left - 1, line.Top + 1, line.Width + 2, line.Height - 2);
-                    return;
+                    Rectangle line = drop.Line.Bounds;
+
+                    if (drop.Inside)
+                    {
+                        Rectangle folder = new Rectangle(line.Left - 2, line.Top + 1, ClientSize.Width - line.Left, line.Height - 2);
+                        graphics.FillRectangle(pale, folder);
+                        graphics.DrawRectangle(pen, folder);
+                        return;
+                    }
+
+                    left = line.Left;
+                    y = drop.After ? line.Bottom : line.Top;
                 }
 
-                int y = place.After ? line.Bottom : line.Top;
-                graphics.DrawLine(pen, line.Left, y, ClientSize.Width - 2, y);
+                y = Math.Max(Dot, Math.Min(y, ClientSize.Height - Dot));
+                graphics.FillRectangle(solid, left - Dot, y - Dot, 2 * Dot, 2 * Dot);
+                graphics.DrawLine(pen, left, y, ClientSize.Width - 2, y);
             }
         }
 

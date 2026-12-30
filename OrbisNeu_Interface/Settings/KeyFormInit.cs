@@ -418,8 +418,16 @@ namespace SpacerUnion.Windows
 
             row = new string[] { "VOB_INSERT", Localizator.Get("VOB_INSERT"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_DUPLICATE", Localizator.Get("VOB_DUPLICATE"), "" };
+            dataGridKeys.Rows.Add(row);
 
             row = new string[] { "VOB_CUT", Localizator.Get("VOB_CUT"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "UNDO", Localizator.Get("HISTORY_KEY_UNDO"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "REDO", Localizator.Get("HISTORY_KEY_REDO"), "" };
             dataGridKeys.Rows.Add(row);
 
 
@@ -511,11 +519,19 @@ namespace SpacerUnion.Windows
 
             row = new string[] { "VOB_TRANS_FORWARD", Localizator.Get("VOB_TRANS_FORWARD"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_TRANS_FORWARD_2", Localizator.Get("VOB_TRANS_FORWARD") + " 2", "" };
+            dataGridKeys.Rows.Add(row);
             row = new string[] { "VOB_TRANS_BACKWARD", Localizator.Get("VOB_TRANS_BACKWARD"), "" };
+            dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_TRANS_BACKWARD_2", Localizator.Get("VOB_TRANS_BACKWARD") + " 2", "" };
             dataGridKeys.Rows.Add(row);
             row = new string[] { "VOB_TRANS_LEFT", Localizator.Get("VOB_TRANS_LEFT"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_TRANS_LEFT_2", Localizator.Get("VOB_TRANS_LEFT") + " 2", "" };
+            dataGridKeys.Rows.Add(row);
             row = new string[] { "VOB_TRANS_RIGHT", Localizator.Get("VOB_TRANS_RIGHT"), "" };
+            dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_TRANS_RIGHT_2", Localizator.Get("VOB_TRANS_RIGHT") + " 2", "" };
             dataGridKeys.Rows.Add(row);
 
             row = new string[] { "VOB_TRANS_UP", Localizator.Get("VOB_TRANS_UP"), "" };
@@ -534,9 +550,13 @@ namespace SpacerUnion.Windows
 
             row = new string[] { "VOB_ROT_VERT_LEFT", Localizator.Get("VOB_ROT_VERT_LEFT"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_VERT_LEFT_2", Localizator.Get("VOB_ROT_VERT_LEFT") + " 2", "" };
+            dataGridKeys.Rows.Add(row);
 
 
             row = new string[] { "VOB_ROT_VERT_RIGHT", Localizator.Get("VOB_ROT_VERT_RIGHT"), "" };
+            dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_VERT_RIGHT_2", Localizator.Get("VOB_ROT_VERT_RIGHT") + " 2", "" };
             dataGridKeys.Rows.Add(row);
 
             
@@ -544,13 +564,21 @@ namespace SpacerUnion.Windows
 
             row = new string[] { "VOB_ROT_FORWARD", Localizator.Get("VOB_ROT_FORWARD"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_FORWARD_2", Localizator.Get("VOB_ROT_FORWARD") + " 2", "" };
+            dataGridKeys.Rows.Add(row);
             row = new string[] { "VOB_ROT_BACK", Localizator.Get("VOB_ROT_BACK"), "" };
+            dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_BACK_2", Localizator.Get("VOB_ROT_BACK") + " 2", "" };
             dataGridKeys.Rows.Add(row);
 
             row = new string[] { "VOB_ROT_LEFT", Localizator.Get("VOB_ROT_LEFT"), "" };
             dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_LEFT_2", Localizator.Get("VOB_ROT_LEFT") + " 2", "" };
+            dataGridKeys.Rows.Add(row);
 
             row = new string[] { "VOB_ROT_RIGHT", Localizator.Get("VOB_ROT_RIGHT"), "" };
+            dataGridKeys.Rows.Add(row);
+            row = new string[] { "VOB_ROT_RIGHT_2", Localizator.Get("VOB_ROT_RIGHT") + " 2", "" };
             dataGridKeys.Rows.Add(row);
             
 

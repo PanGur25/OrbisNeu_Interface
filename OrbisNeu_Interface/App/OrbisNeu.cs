@@ -122,6 +122,7 @@ namespace SpacerUnion
             
             // every window of the list gets an owner: the main form
             windowsList.ForEach(x => x.Owner = form);
+            windowsList.ForEach(SmoothMove.Attach);
 
             form.menuStripTopMain.Enabled = false;
 

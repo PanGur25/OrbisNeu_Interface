@@ -106,6 +106,7 @@ namespace SpacerUnion
             InitializeComponent();
             this.KeyPreview = true;
             InitializeMultiSelectionWindow();
+            new ToolbarTips(toolStripTop);
 
 
             UpdateSpacerCaption("");
@@ -1369,23 +1370,6 @@ namespace SpacerUnion
         private void toolStripTop_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
 
-        }
-
-        private void toolStripButtonAxis_Click(object sender, EventArgs e)
-        {
-
-            if (Imports.Extern_IsWorldLoaded() == 0 || currentWorldName.Length == 0)
-            {
-                return;
-            }
-
-            ToolStripButton item = sender as ToolStripButton;
-
-
-            item.Checked = !item.Checked;
-
-            Imports.Stack_PushString("showAxisSystem");
-            Imports.Extern_SetSetting(Convert.ToInt32(item.Checked));
         }
 
         /// <summary>The gizmo was switched with its key: show the state on the button.</summary>

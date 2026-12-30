@@ -228,6 +228,9 @@
     <Compile Include="Report\SearchErrorsForm.Designer.cs">
       <DependentUpon>SearchErrorsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Settings\Mods\DragGhost.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Settings\Mods\ModFiles.cs" />
     <Compile Include="Settings\Mods\ModList.cs" />
     <Compile Include="Settings\Mods\ModNode.cs" />
@@ -284,6 +287,8 @@
     <Compile Include="App\MainForm.Files.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="App\SmoothMove.cs" />
+    <Compile Include="App\ToolbarTips.cs" />
     <Compile Include="App\MainForm.Appearance.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>

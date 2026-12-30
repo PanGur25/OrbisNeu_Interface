@@ -186,6 +186,7 @@ namespace SpacerUnion.Windows
             list.Add(CheckOption("showVobDist", "checkBoxDistVob", CAT_CAMERA, group));
             list.Add(CheckOption("hideCamWindows", "checkBoxCameraHideWins", CAT_CAMERA, group));
             list.Add(CheckOption("showPortalsInfo", "checkBoxCamShowPortalsInfo", CAT_CAMERA, group));
+            list.Add(CheckOption("showAxisSystem", "checkBoxShowAxes", CAT_CAMERA, group));
 
             Setting limitFps = NumberOption("maxFPS", "labelLimitFPS", CAT_CAMERA, group, 0, 10000);
             limitFps.HintLocKey = "RESTART_REQUIRED";

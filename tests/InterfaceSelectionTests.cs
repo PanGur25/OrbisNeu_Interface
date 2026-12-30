@@ -82,7 +82,7 @@ class InterfaceSelectionTests {
                     var mode=Field<ComboBox>(dialog,"mode");mode.SelectedIndex=1;
                     Check(Test_GetMode()==1&&delta[0].Value==0&&delta[0].Maximum==3600,"Mode resets fields to angle limits");
                     Check(Field<Button>(dialog,"apply").Text=="Obróć zaznaczone","Rotation label");
-                    Check(Field<Label>(dialog,"keyboardHelp").Text.Contains("Q/E")
+                    Check(Field<Label>(dialog,"keyboardHelp").Text.Contains("7/9")
                         &&Field<Label>(dialog,"keyboardHelp").Text.Contains("Shift"),"Rotation help includes axes and speed modifiers");
                     delta[1].Value=90;Click(Field<Button>(dialog,"apply"));
                     Check(Test_GetLastAction()==1&&Test_GetAngle(1)==90,"Native rotation entry point");

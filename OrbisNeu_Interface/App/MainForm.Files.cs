@@ -37,33 +37,6 @@ namespace SpacerUnion
             });
         }
 
-        // The same world again, with the mods which are on now
-        public static void ReloadWorld()
-        {
-            Imports.Extern_GetOpenedWorld();
-            string path = Imports.Stack_PeekString();
-
-            if (Imports.Extern_IsWorldLoaded() == 0 || path.Length == 0)
-            {
-                MessageBox.Show(Localizator.Get("MODS_NO_WORLD"), Localizator.Get("groupBoxInfo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            if (!File.Exists(path))
-            {
-                MessageBox.Show(path + ": " + Localizator.Get("MODS_NO_FILE"), Localizator.Get("groupBoxInfo"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (Imports.Extern_HasUnsavedChanges() != 0
-                && MessageBox.Show(Localizator.Get("MODS_UNSAVED"), Localizator.Get("confirmation"), MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK)
-            {
-                return;
-            }
-
-            ShowLoadedWorld(path, delegate { Imports.Extern_ReloadWorld(); });
-        }
-
         private static void ShowLoadedWorld(string path, Action load)
         {
             string fileName = Path.GetFileName(path);

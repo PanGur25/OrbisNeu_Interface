@@ -128,7 +128,6 @@
             this.toolStripButtonErrorReport = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonCatalog = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonUV = new System.Windows.Forms.ToolStripButton();
-            this.toolStripButtonAxis = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonGizmo = new System.Windows.Forms.ToolStripButton();
             this.statusStripBottom = new System.Windows.Forms.StatusStrip();
             this.lblStatusWorld = new System.Windows.Forms.ToolStripStatusLabel();
@@ -780,7 +779,6 @@
             this.toolStripButtonErrorReport,
             this.toolStripButtonCatalog,
             this.toolStripButtonUV,
-            this.toolStripButtonAxis,
             this.toolStripButtonGizmo});
             this.toolStripTop.Location = new System.Drawing.Point(0, 0);
             this.toolStripTop.Name = "toolStripTop";
@@ -1031,16 +1029,6 @@
             this.toolStripButtonUV.Text = "UV";
             this.toolStripButtonUV.Click += new System.EventHandler(this.toolStripButtonUV_Click);
             // 
-            // toolStripButtonAxis
-            // 
-            this.toolStripButtonAxis.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButtonAxis.Image = ((System.Drawing.Image)(resources.GetObject("toolStripButtonAxis.Image")));
-            this.toolStripButtonAxis.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButtonAxis.Name = "toolStripButtonAxis";
-            this.toolStripButtonAxis.Size = new System.Drawing.Size(23, 22);
-            this.toolStripButtonAxis.Text = "XYZ";
-            this.toolStripButtonAxis.Click += new System.EventHandler(this.toolStripButtonAxis_Click);
-            // 
             // toolStripButtonGizmo
             // 
             this.toolStripButtonGizmo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -1221,7 +1209,6 @@
         private System.Windows.Forms.ToolStripStatusLabel lblStatusWorld;
         private System.Windows.Forms.ToolStripStatusLabel lblStatusTris;
         private System.Windows.Forms.ToolStripStatusLabel lblStatusRam;
-        private System.Windows.Forms.ToolStripButton toolStripButtonAxis;
         private System.Windows.Forms.ToolStripButton toolStripButtonGizmo;
     }
 }
