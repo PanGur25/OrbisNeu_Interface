@@ -121,13 +121,13 @@ namespace SpacerUnion
         public void SetColorSpy(Color color)
         {
             richTextBoxSpy.Select(richTextBoxSpy.TextLength, 0);
-            richTextBoxSpy.SelectionColor = color;
+            richTextBoxSpy.SelectionColor = Theme.Readable(color);
         }
 
         public void SetColor(Color color)
         {
             richTextBoxInfo.Select(richTextBoxInfo.TextLength, 0);
-            richTextBoxInfo.SelectionColor = color;
+            richTextBoxInfo.SelectionColor = Theme.Readable(color);
         }
 
         

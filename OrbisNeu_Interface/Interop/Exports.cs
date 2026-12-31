@@ -204,7 +204,7 @@ namespace SpacerUnion.Common
         }
 
 
-        // The engine (DEL in group mode) asks the managed UI to confirm mass vob removal.
+        // The engine (DEL with a group) asks the managed UI to confirm mass vob removal.
         // Count arrives on the Interchange stack; returns 1 to delete, 0 to keep the selection.
         [DllExport]
         public static int Export_ConfirmGroupDelete()
@@ -213,7 +213,7 @@ namespace SpacerUnion.Common
             // so no separate pop here (an extra Stack_Pop hits "Stack num already 0").
             int count = Imports.Stack_PeekInt();
 
-            string message = string.Format(Localizator.Get("MULTI_DELETE_CONFIRM"), count);
+            string message = string.Format(Localizator.Get("GROUP_DELETE_CONFIRM"), count);
 
             DialogResult dialogResult = MessageBox.Show(message, Localizator.Get("WIN_MSG_CONFIRM"), MessageBoxButtons.YesNo);
 
@@ -502,7 +502,7 @@ namespace SpacerUnion.Common
             string texName = Imports.Stack_PeekString();
             OrbisNeu.matFilterWin.pictureBoxTexture.Image = Properties.Resources.TEX_NOT_FOUND_V5;
             OrbisNeu.matFilterWin.textBoxTexName.Text = texName + " " + Localizator.Get("WIN_MATFILTER_TEXTURE_NOT_FOUND");
-            OrbisNeu.matFilterWin.textBoxTexName.ForeColor = Color.Red;
+            OrbisNeu.matFilterWin.textBoxTexName.ForeColor = Theme.Readable(Color.Red);
 
             OrbisNeu.matFilterWin.labelTexSize.Text = Localizator.Get("WIN_MATFILTER_FILTER_SETTINGS_SIZE") + " -";
             OrbisNeu.matFilterWin.labelTexAlpha.Text = Localizator.Get("WIN_MATFILTER_FILTER_SETTINGS_ALPHA") + " -";
@@ -543,7 +543,7 @@ namespace SpacerUnion.Common
             {
                 // OrbisNeu.matFilterWin.labelMatBadFormat.Text = Localizator.Get("WIN_MATFILTER_ERR_FORMAT");
                 OrbisNeu.matFilterWin.toolStripStatusFilterMat.Text = Localizator.Get("WIN_MATFILTER_ERR_NO");
-                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Color.Black;
+                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Theme.Readable(Color.Black);
 
                 if (!toggle)
                 {
@@ -555,12 +555,12 @@ namespace SpacerUnion.Common
             {
                // OrbisNeu.matFilterWin.labelMatBadFormat.Text = Localizator.Get("WIN_MATFILTER_ERR_FORMAT");
                 OrbisNeu.matFilterWin.toolStripStatusFilterMat.Text = Localizator.Get("WIN_MATFILTER_ERR_FORMAT");
-                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Color.Red;
+                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Theme.Readable(Color.Red);
             }
             else if (blockedWin == 2)
             {
                 OrbisNeu.matFilterWin.toolStripStatusFilterMat.Text = Localizator.Get("WIN_MATFILTER_ERR_READONLY");
-                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Color.Red;
+                OrbisNeu.matFilterWin.toolStripStatusFilterMat.ForeColor = Theme.Readable(Color.Red);
             }
 
            // OrbisNeu.matFilterWin.labelMatBadFormat.Visible = blockedWin != 0;

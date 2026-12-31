@@ -231,6 +231,38 @@ namespace SpacerUnion.Windows
             };
             list.Add(turnMode);
 
+            // the selection box
+            group = "WIN_CONTROLSET_GROUP_BOX";
+
+            list.Add(CheckOption("boxTakesObjects", "boxTakesObjects", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesItems", "boxTakesItems", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesMobs", "boxTakesMobs", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesMovers", "boxTakesMovers", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesTriggers", "boxTakesTriggers", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesZones", "boxTakesZones", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesLights", "boxTakesLights", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesSounds", "boxTakesSounds", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesWaypoints", "boxTakesWaypoints", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesFreepoints", "boxTakesFreepoints", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesEffects", "boxTakesEffects", CAT_VOBS, group));
+            list.Add(CheckOption("boxTakesDecals", "boxTakesDecals", CAT_VOBS, group));
+
+            list.Add(Separator(CAT_VOBS, group));
+
+            list.Add(CheckOption("boxThroughWalls", "boxThroughWalls", CAT_VOBS, group));
+
+            list.Add(new Setting
+            {
+                Key = "boxRule",
+                LocKey = "boxRule",
+                Category = CAT_VOBS,
+                Group = group,
+                Kind = SettingKind.RadioGroup,
+                RadioKeys = new string[] { "boxRuleMiddle", "boxRuleTouched", "boxRuleWhole" },
+                RadioValues = new int[] { 0, 1, 2 },
+                ShowValueInCaption = false
+            });
+
             //=========================================== MISC ===========================================
             group = "";
 

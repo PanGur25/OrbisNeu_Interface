@@ -161,7 +161,7 @@ namespace SpacerUnion
 
         private void CompileWorldWin_Shown(object sender, EventArgs e)
         {
-            checkBoxG1NOLOD.Visible = Convert.ToBoolean(Imports.Extern_IsGothic_1());
+            checkBoxG1NOLOD.Visible = Imports.Extern_IsGothic_2() == 0;
 
             Imports.Stack_PushString("g1SkipLod");
 

@@ -31,6 +31,8 @@
             this.buttonClose = new System.Windows.Forms.Button();
             this.dataGridKeys = new System.Windows.Forms.DataGridView();
             this.buttonKeysResetDefault = new System.Windows.Forms.Button();
+            this.buttonOldKeys = new System.Windows.Forms.Button();
+            this.buttonAlternativeKeys = new System.Windows.Forms.Button();
             this.Column3 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column2 = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -39,7 +41,7 @@
             // 
             // buttonClose
             // 
-            this.buttonClose.Location = new System.Drawing.Point(258, 520);
+            this.buttonClose.Location = new System.Drawing.Point(491, 520);
             this.buttonClose.Name = "buttonClose";
             this.buttonClose.Size = new System.Drawing.Size(101, 23);
             this.buttonClose.TabIndex = 0;
@@ -75,11 +77,31 @@
             // 
             this.buttonKeysResetDefault.Location = new System.Drawing.Point(12, 520);
             this.buttonKeysResetDefault.Name = "buttonKeysResetDefault";
-            this.buttonKeysResetDefault.Size = new System.Drawing.Size(170, 23);
+            this.buttonKeysResetDefault.Size = new System.Drawing.Size(150, 23);
             this.buttonKeysResetDefault.TabIndex = 6;
             this.buttonKeysResetDefault.Text = "Reset default";
             this.buttonKeysResetDefault.UseVisualStyleBackColor = true;
             this.buttonKeysResetDefault.Click += new System.EventHandler(this.buttonKeysResetDefault_Click);
+            // 
+            // buttonOldKeys
+            // 
+            this.buttonOldKeys.Location = new System.Drawing.Point(172, 520);
+            this.buttonOldKeys.Name = "buttonOldKeys";
+            this.buttonOldKeys.Size = new System.Drawing.Size(150, 23);
+            this.buttonOldKeys.TabIndex = 7;
+            this.buttonOldKeys.Text = "Old control";
+            this.buttonOldKeys.UseVisualStyleBackColor = true;
+            this.buttonOldKeys.Click += new System.EventHandler(this.buttonOldKeys_Click);
+            // 
+            // buttonAlternativeKeys
+            // 
+            this.buttonAlternativeKeys.Location = new System.Drawing.Point(326, 520);
+            this.buttonAlternativeKeys.Name = "buttonAlternativeKeys";
+            this.buttonAlternativeKeys.Size = new System.Drawing.Size(150, 23);
+            this.buttonAlternativeKeys.TabIndex = 8;
+            this.buttonAlternativeKeys.Text = "Alternative control";
+            this.buttonAlternativeKeys.UseVisualStyleBackColor = true;
+            this.buttonAlternativeKeys.Click += new System.EventHandler(this.buttonAlternativeKeys_Click);
             // 
             // Column3
             // 
@@ -107,6 +129,8 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(605, 555);
+            this.Controls.Add(this.buttonOldKeys);
+            this.Controls.Add(this.buttonAlternativeKeys);
             this.Controls.Add(this.buttonKeysResetDefault);
             this.Controls.Add(this.dataGridKeys);
             this.Controls.Add(this.buttonClose);
@@ -132,6 +156,8 @@
         private System.Windows.Forms.Button buttonClose;
         public System.Windows.Forms.DataGridView dataGridKeys;
         private System.Windows.Forms.Button buttonKeysResetDefault;
+        private System.Windows.Forms.Button buttonOldKeys;
+        private System.Windows.Forms.Button buttonAlternativeKeys;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column3;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column1;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column2;

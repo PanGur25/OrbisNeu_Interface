@@ -32,18 +32,10 @@ namespace SpacerUnion
         private TreeNode dragHoverNode;
         private Color dragHoverBackColor;
         private Color dragHoverForeColor;
-        private uint contextMenuParentVob;
-        private readonly ToolTip groupSelectionTip;
 
         public ObjTree()
         {
             InitializeComponent();
-            ((GroupSelectionTreeView)globalTree).GroupClick =
-                (point, modifiers, twice) => HandleGroupTreeClick(globalTree, point, modifiers, twice);
-            ((GroupSelectionTreeView)quickTree).GroupClick =
-                (point, modifiers, twice) => HandleGroupTreeClick(quickTree, point, modifiers, twice);
-            groupSelectionTip = new ToolTip(components);
-            UpdateGroupSelectionTip();
             Helper.EnableDoubleBuffering(globalTree);
             ApplyPolySelectionActiveStyle();
             Theme.ThemeChanged += ApplyPolySelectionActiveStyle;
@@ -66,57 +58,8 @@ namespace SpacerUnion
             quickTree.Invalidate();
         }
 
-        private void UpdateGroupSelectionTip()
-        {
-            groupSelectionTip.SetToolTip(globalTree, Localizator.Get("MULTI_LIST_HELP"));
-            groupSelectionTip.SetToolTip(quickTree, Localizator.Get("MULTI_LIST_HELP"));
-        }
-
-        /// <summary>Consume a group click before native tree selection; false preserves normal navigation.</summary>
-        internal bool HandleGroupTreeClick(TreeView tree, Point point, Keys modifiers, bool twice)
-        {
-            if (OrbisNeu.form == null || !OrbisNeu.form.IsMultiSelectionMode
-                || string.IsNullOrEmpty(OrbisNeu.form.currentWorldName)) return false;
-            var hit = tree.HitTest(point);
-            // Expanders and folders keep their normal tree navigation behavior.
-            uint vob;
-            if ((hit.Location & (TreeViewHitTestLocations.Label | TreeViewHitTestLocations.Image)) == 0
-                || !TryGetVobNode(hit.Node, out vob)) return false;
-            if (Imports.Extern_IsGameModActive() != 0) return true;
-            int action = (modifiers & Keys.Alt) != 0 ? 2
-                : (modifiers & (Keys.Control | Keys.Shift)) != 0 ? 1 : 0;
-            int count = Imports.Extern_ChangeMultiSelection(vob, action);
-            if (count >= 0)
-            {
-                tree.SelectedNode = hit.Node;
-                if (twice && action == 0) Imports.Extern_SelectVob(vob);
-            }
-            OrbisNeu.form.RefreshMultiSelectionWindow();
-            return true;
-        }
-
-        /// <summary>Share one backend address snapshot between Objects and Fast access highlighting.</summary>
-        internal void RefreshMultiSelection(bool active)
-        {
-            if (IsDisposed) return;
-            var selected = new HashSet<uint>();
-            if (active)
-            {
-                int count = Imports.Extern_GetMultiSelectionVobs(null, 0);
-                if (count > 0)
-                {
-                    var addresses = new uint[count];
-                    count = Imports.Extern_GetMultiSelectionVobs(addresses, addresses.Length);
-                    selected.UnionWith(addresses.Take(Math.Max(0, Math.Min(count, addresses.Length))));
-                }
-            }
-            ((GroupSelectionTreeView)globalTree).SetGroupSelection(active, selected);
-            ((GroupSelectionTreeView)quickTree).SetGroupSelection(active, selected);
-        }
-
         public void UpdateLang()
         {
-            UpdateGroupSelectionTip();
             this.Text = Localizator.Get("WIN_TREE_TITLE");
             buttonCollapse.Text = Localizator.Get("buttonCollapse");
             buttonExpand.Text = Localizator.Get("buttonExpand");
@@ -127,7 +70,6 @@ namespace SpacerUnion
             toolStripMenuItem1.Text = Localizator.Get("CONTEXTMENU_TREE_SAVE_VOBTREE");
             removeVobToolStripMenuItem.Text = Localizator.Get("CONTEXTMENU_TREE_REMOVE_VOB");
             //---------------------------------
-            makeParentOfSelectedVobsToolStripMenuItem.Text = Localizator.Get("CONTEXTMENU_TREE_PARENT_SELECTED");
             makeGlobalParentToolStripMenuItem.Text = Localizator.Get("CONTEXTMENU_TREE_ADD_PARENT");
             clearGlobalParentToolStripMenuItem.Text = Localizator.Get("CONTEXTMENU_TREE_REMOVE_PARENT");
             AddQuickVobToolStripMenuItem.Text = Localizator.Get("CONTEXTMENU_TREE_ADD_VOB");
@@ -316,11 +258,8 @@ namespace SpacerUnion
                // ObjectsWin.ChangeTab(4);
             }
 
-            if (!OrbisNeu.form.IsMultiSelectionMode)
-            {
-                Imports.Extern_SelectVobSync(addr);
-                OrbisNeu.form.Focus();
-            }
+            Imports.Extern_SelectVobSync(addr);
+            OrbisNeu.form.Focus();
         }
 
         private void toolStripMenuItem1_Click(object sender, EventArgs e)
@@ -628,14 +567,6 @@ namespace SpacerUnion
             e.Handled = true;
         }
 
-        private void globalTree_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Apps || (e.Shift && e.KeyCode == Keys.F10))
-            {
-                TryGetVobNode(globalTree.SelectedNode, out contextMenuParentVob);
-            }
-        }
-
         private void makeGlobalParentToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (globalTree.SelectedNode == null)
@@ -729,24 +660,6 @@ namespace SpacerUnion
             Imports.Extern_CleanGlobalParent();
         }
 
-        private void makeParentOfSelectedVobsToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (contextMenuParentVob == 0) return;
-
-            int moved = Imports.Extern_ReparentSelectedVobs(contextMenuParentVob);
-            if (moved == 0) return;
-
-            TreeEntry parentEntry;
-            if (globalEntries.TryGetValue(contextMenuParentVob, out parentEntry) && parentEntry.node != null)
-            {
-                parentEntry.node.Expand();
-                parentEntry.node.EnsureVisible();
-            }
-
-            Utils.AddInfoUserAction("[~]: " + Localizator.Get("CONTEXTMENU_TREE_PARENT_SELECTED")
-                + " (" + moved + ").", Theme.IsDark ? Color.FromArgb(255, 255, 255, 0) : Color.DarkViolet);
-        }
-
         private void contextMenuStripTree_Opening(object sender, CancelEventArgs e)
         {
             if (OrbisNeu.form.toolStripButtonMaterial.Checked)
@@ -756,13 +669,6 @@ namespace SpacerUnion
                 e.Cancel = true;
                 return;
             }
-
-            bool multiSelection = OrbisNeu.form.IsMultiSelectionMode;
-            makeParentOfSelectedVobsToolStripMenuItem.Visible = multiSelection;
-            makeParentOfSelectedVobsToolStripMenuItem.Enabled = multiSelection
-                && contextMenuParentVob != 0
-                && globalEntries.ContainsKey(contextMenuParentVob)
-                && Imports.Extern_GetMultiSelectionCount() > 0;
         }
 
         private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
@@ -850,11 +756,6 @@ namespace SpacerUnion
 
         private void globalTree_MouseDown(object sender, MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Right)
-            {
-                TryGetVobNode(globalTree.GetNodeAt(e.Location), out contextMenuParentVob);
-            }
-
             if (OrbisNeu.form.toolStripButtonMaterial.Checked)
             {
                 Imports.Stack_PushString(Localizator.Get("WIN_VOBCATALOG_POLYSELECT_TURNOFF"));
@@ -1016,67 +917,6 @@ namespace SpacerUnion
             Imports.Extern_CreateVobSpacerCameraStartPos();
 
             OrbisNeu.form.Focus();
-        }
-    }
-
-    internal sealed class GroupSelectionTreeView : TreeView
-    {
-        internal Func<Point, Keys, bool, bool> GroupClick;
-        internal bool GroupMode { get; private set; }
-        private HashSet<uint> groupSelection = new HashSet<uint>();
-
-        internal void SetGroupSelection(bool active, HashSet<uint> selected)
-        {
-            bool changed = GroupMode != active || !groupSelection.SetEquals(selected);
-            GroupMode = active;
-            groupSelection = selected;
-            DrawMode = active ? TreeViewDrawMode.OwnerDrawText : TreeViewDrawMode.Normal;
-            if (changed) Invalidate();
-        }
-
-        internal bool IsGroupSelected(TreeNode node)
-        {
-            uint address;
-            return GroupMode && node != null && node.Tag != null
-                && uint.TryParse(node.Tag.ToString(), out address) && groupSelection.Contains(address);
-        }
-
-        protected override void OnDrawNode(DrawTreeNodeEventArgs e)
-        {
-            if (!GroupMode) { e.DrawDefault = true; return; }
-            bool selected = IsGroupSelected(e.Node);
-            Color back = selected ? (Theme.IsDark ? Theme.Accent : SystemColors.Highlight)
-                : e.Node.BackColor.IsEmpty ? BackColor : e.Node.BackColor;
-            Color fore = selected ? (Theme.IsDark ? Theme.FgPrimary : SystemColors.HighlightText)
-                : e.Node.ForeColor.IsEmpty ? ForeColor : e.Node.ForeColor;
-            using (var brush = new SolidBrush(back)) e.Graphics.FillRectangle(brush, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, e.Node.Text, e.Node.NodeFont ?? Font,
-                e.Bounds, fore, back, TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding
-                | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter);
-            if (Focused && e.Node == SelectedNode)
-                ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds, fore, back);
-        }
-
-        protected override void WndProc(ref Message message)
-        {
-            const int leftDown = 0x0201, leftDoubleClick = 0x0203;
-            // Run before native selection, drag/drop and single-object callbacks.
-            if ((message.Msg == leftDown || message.Msg == leftDoubleClick) && GroupClick != null)
-            {
-                int position = message.LParam.ToInt32();
-                var point = new Point((short)(position & 0xffff), (short)(position >> 16));
-                Keys modifiers = ModifierKeys & Keys.Alt;
-                int buttons = message.WParam.ToInt32();
-                if ((buttons & 0x0008) != 0) modifiers |= Keys.Control;
-                if ((buttons & 0x0004) != 0) modifiers |= Keys.Shift;
-                if (GroupClick(point, modifiers, message.Msg == leftDoubleClick))
-                {
-                    Focus();
-                    message.Result = IntPtr.Zero;
-                    return;
-                }
-            }
-            base.WndProc(ref message);
         }
     }
 }

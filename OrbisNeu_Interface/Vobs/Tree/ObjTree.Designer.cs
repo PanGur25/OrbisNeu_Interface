@@ -30,14 +30,13 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ObjTree));
-            this.globalTree = new GroupSelectionTreeView();
+            this.globalTree = new System.Windows.Forms.TreeView();
             this.contextMenuStripTree = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.toolStripMenuItem2 = new System.Windows.Forms.ToolStripMenuItem();
             this.insertVobTreeGlobalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.removeVobToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.makeParentOfSelectedVobsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.makeGlobalParentToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.clearGlobalParentToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.AddQuickVobToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -58,7 +57,7 @@
             this.tabControlObjectList = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.quickTree = new GroupSelectionTreeView();
+            this.quickTree = new System.Windows.Forms.TreeView();
             this.contextMenuQuick = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.toolStripClearGlobalPar = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuRemoveQuickVob = new System.Windows.Forms.ToolStripMenuItem();
@@ -89,7 +88,6 @@
             this.globalTree.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.globalTree_AfterSelect);
             this.globalTree.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.globalTree_NodeMouseClick_1);
             this.globalTree.NodeMouseDoubleClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.globalTree_NodeMouseDoubleClick);
-            this.globalTree.KeyDown += new System.Windows.Forms.KeyEventHandler(this.globalTree_KeyDown);
             this.globalTree.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.globalTree_KeyPress);
             this.globalTree.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.globalTree_MouseDoubleClick);
             this.globalTree.MouseDown += new System.Windows.Forms.MouseEventHandler(this.globalTree_MouseDown);
@@ -102,7 +100,6 @@
             this.toolStripMenuItem1,
             this.removeVobToolStripMenuItem,
             this.toolStripSeparator1,
-            this.makeParentOfSelectedVobsToolStripMenuItem,
             this.makeGlobalParentToolStripMenuItem,
             this.clearGlobalParentToolStripMenuItem,
             this.AddQuickVobToolStripMenuItem,
@@ -147,15 +144,6 @@
             // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(279, 6);
-            // 
-            // makeParentOfSelectedVobsToolStripMenuItem
-            //
-            this.makeParentOfSelectedVobsToolStripMenuItem.Image = global::SpacerUnion.Properties.Resources.vob_parent_fav;
-            this.makeParentOfSelectedVobsToolStripMenuItem.Name = "makeParentOfSelectedVobsToolStripMenuItem";
-            this.makeParentOfSelectedVobsToolStripMenuItem.Size = new System.Drawing.Size(282, 22);
-            this.makeParentOfSelectedVobsToolStripMenuItem.Text = "Make parent of selected vobs";
-            this.makeParentOfSelectedVobsToolStripMenuItem.Visible = false;
-            this.makeParentOfSelectedVobsToolStripMenuItem.Click += new System.EventHandler(this.makeParentOfSelectedVobsToolStripMenuItem_Click);
             //
             // makeGlobalParentToolStripMenuItem
             // 
@@ -425,7 +413,6 @@
         private System.Windows.Forms.ToolStripMenuItem removeVobToolStripMenuItem;
         private System.Windows.Forms.Button buttonTreeSort;
         private System.Windows.Forms.Panel panelButtons;
-        private System.Windows.Forms.ToolStripMenuItem makeParentOfSelectedVobsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem makeGlobalParentToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem clearGlobalParentToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;

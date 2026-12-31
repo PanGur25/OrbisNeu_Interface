@@ -29,68 +29,6 @@ namespace SpacerUnion
 
         private System.Windows.Forms.Timer timerStatusBar;
 
-        internal bool IsMultiSelectionMode
-        {
-            get { return toolStripButtonMulti.Checked; }
-        }
-
-
-        private GroupSelectionForm multiSelectionWindow;
-        private System.Windows.Forms.Timer multiSelectionTimer;
-        private bool groupWindowActive;
-
-        private void InitializeMultiSelectionWindow()
-        {
-            multiSelectionWindow=new GroupSelectionForm(this);
-            if(OrbisNeu.windowsList!=null)OrbisNeu.windowsList.Add(multiSelectionWindow);
-            ThemeApplier.RegisterDialog(multiSelectionWindow);
-            multiSelectionTimer=new System.Windows.Forms.Timer {Interval=200};
-            multiSelectionTimer.Tick+=(s,e)=>RefreshMultiSelectionWindow();
-            multiSelectionTimer.Start();
-            FormClosed+=(s,e)=> {
-                multiSelectionTimer.Stop();multiSelectionTimer.Dispose();multiSelectionWindow.Dispose();
-            };
-        }
-
-        /// <summary>Leave group mode while retaining the reusable tool window and restoring tree drawing.</summary>
-        internal void LeaveGroupSelection()
-        {
-            toolStripButtonMulti.Checked=false;
-            Imports.Stack_PushString("bToggleWorkMode");
-            Imports.Extern_SetSetting(0);
-            multiSelectionWindow.Hide();
-            groupWindowActive=false;
-            if(OrbisNeu.objTreeWin!=null)OrbisNeu.objTreeWin.RefreshMultiSelection(false);
-        }
-
-        /// <summary>Native callback: 1 blocks group viewport input over UI/fields, 0 permits it.</summary>
-        [DllExport]
-        public static int IsMultiSelectionInputBlocked()
-        {
-            var form=OrbisNeu.form;
-            if(form==null||form.IsDisposed||form.renderTarget==null)return 1;
-            if(form.multiSelectionWindow!=null&&form.multiSelectionWindow.ContainsFocus)return 1;
-            if(!IsMouseOverControl(form.renderTarget))return 1;
-            return IsSceneClickBlocked();
-        }
-
-        /// <summary>Synchronize the group controls and Objects tree without repeatedly taking focus.</summary>
-        internal void RefreshMultiSelectionWindow()
-        {
-            if(multiSelectionWindow==null||IsDisposed)return;
-            bool active=IsMultiSelectionMode&&!string.IsNullOrEmpty(currentWorldName);
-            if(OrbisNeu.objTreeWin!=null&&!OrbisNeu.objTreeWin.IsDisposed)
-                OrbisNeu.objTreeWin.RefreshMultiSelection(active);
-            if(!active) {
-                multiSelectionWindow.Hide();groupWindowActive=false;return;
-            }
-            multiSelectionWindow.RefreshState();
-            // Show once per activation. Do not fight HideWindows or steal focus every timer tick.
-            if(!groupWindowActive&&Visible) {
-                multiSelectionWindow.Show(this);groupWindowActive=true;
-            }
-        }
-
         public enum ToggleMenuType
         {
             ToggleVobs = 0,
@@ -105,7 +43,7 @@ namespace SpacerUnion
         {
             InitializeComponent();
             this.KeyPreview = true;
-            InitializeMultiSelectionWindow();
+            AddGroupMenu();
             new ToolbarTips(toolStripTop);
 
 
@@ -849,7 +787,6 @@ namespace SpacerUnion
             if (item.Checked)
             {
                 toolStripButtonGrass.Checked = false;
-                toolStripButtonMulti.Checked = false;
             }
    
 
@@ -884,15 +821,12 @@ namespace SpacerUnion
                 OrbisNeu.grassWin.Show();
 
                 toolStripButtonMaterial.Checked = false;
-                toolStripButtonMulti.Checked = false;
             }
             else
             {
                 Properties.Settings.Default.GrassWinLocation = OrbisNeu.grassWin.Location;
                 OrbisNeu.grassWin.Hide();
             }
-
-            (toolStripTop.Items[15] as ToolStripButton).Checked = false;
 
             Imports.Stack_PushString("bToggleWorkMode");
             Imports.Extern_SetSetting(mode);
@@ -901,33 +835,6 @@ namespace SpacerUnion
             {
                 OrbisNeu.grassWin.Location = Properties.Settings.Default.GrassWinLocation;
             }
-        }
-
-        private void toolStripButtonMulti_Click(object sender, EventArgs e)
-        {
-            ToolStripButton item = sender as ToolStripButton;
-
-            if (OrbisNeu.matFilterWin.Visible)
-            {
-                Imports.Stack_PushString(Localizator.Get("noSelectToolNowFilterMat"));
-                Imports.Extern_PrintRed();
-                return;
-            }
-
-            item.Checked = !item.Checked;
-
-            int mode = item.Checked ? 3 : 0;
-            multiSelectionWindow.UpdateLanguage();
-
-            if (item.Checked)
-            {
-                toolStripButtonMaterial.Checked = false;
-                toolStripButtonGrass.Checked = false;
-            }
-
-            Imports.Stack_PushString("bToggleWorkMode");
-            Imports.Extern_SetSetting(mode);
-            RefreshMultiSelectionWindow();
         }
 
         private void testCoordsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1074,6 +981,18 @@ namespace SpacerUnion
         [DllExport]
         public static int IsClickBlocked()
         {
+            return IsSceneClickBlocked();
+        }
+
+        // The keys and the mouse belong to the scene only while the mouse is over it: the main window has the focus also while
+        // one of its fields is being typed in
+        [DllExport]
+        public static int IsSceneInputBlocked()
+        {
+            var form = OrbisNeu.form;
+
+            if (form == null || form.IsDisposed || form.renderTarget == null || !IsMouseOverControl(form.renderTarget)) return 1;
+
             return IsSceneClickBlocked();
         }
 

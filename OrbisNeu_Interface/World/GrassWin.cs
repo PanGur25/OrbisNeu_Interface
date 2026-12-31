@@ -95,8 +95,32 @@ namespace SpacerUnion.Windows
             this.comboBoxAutoOffset.SelectedIndex = 0;
         }
 
+        private bool fieldsOfGothic2Hidden;
+
+        // Wind and vobFarClipZScale exist only in Gothic 2
+        private void HideFieldsOfGothic2()
+        {
+            if (fieldsOfGothic2Hidden || Imports.Extern_IsGothic_2() != 0) return;
+
+            fieldsOfGothic2Hidden = true;
+
+            Control[] fields =
+            {
+                visualAniMode, comboBoxVisualAniMode, labelVisualAniModeStrength, textBoxVisualAniModeStrength,
+                labelvobFarClipZScale, textBoxVobFarClipZScale
+            };
+
+            int free = checkBoxcdStatic.Top - comboBoxVisualAniMode.Top;
+
+            foreach (Control field in fields) field.Visible = false;
+
+            checkBoxcdStatic.Top -= free;
+            checkBoxstaticVob.Top -= free;
+        }
+
         public void LoadSettings()
         {
+            HideFieldsOfGothic2();
 
             Imports.Stack_PushString("grassMinDist");
             trackBarWinGrassMinRadius.Value = Imports.Extern_GetSetting();

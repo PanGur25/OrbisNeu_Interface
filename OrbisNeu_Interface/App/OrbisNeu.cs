@@ -71,7 +71,11 @@ namespace SpacerUnion
             Theme.ThemeChanged += () =>
             {
                 if (windowsList != null) ThemeApplier.ApplyAll(windowsList);
-                if (form != null) ThemeApplier.Apply(form);
+                if (form != null)
+                {
+                    ThemeApplier.Apply(form);
+                    form.DrawGizmoIcon();
+                }
                 ThemeApplier.ReapplyRegisteredDialogs();
             };
            
@@ -131,6 +135,7 @@ namespace SpacerUnion
             if (Theme.IsDark)
             {
                 ThemeApplier.Apply(form);
+                form.DrawGizmoIcon();
                 ThemeApplier.ApplyAll(windowsList);
             }
 
@@ -476,10 +481,10 @@ namespace SpacerUnion
             btn.Checked = Convert.ToBoolean(vobList.Visible);
 
 
-            btn = form.toolStripTop.Items[17] as ToolStripButton;
+            btn = form.toolStripButtonMacros;
             btn.Checked = Convert.ToBoolean(macrosWin.Visible);
 
-            btn = form.toolStripTop.Items[18] as ToolStripButton;
+            btn = form.toolStripButtonFilter;
             btn.Checked = Convert.ToBoolean(matFilterWin.Visible);
 
             

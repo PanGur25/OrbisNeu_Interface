@@ -307,7 +307,7 @@ namespace SpacerUnion.Windows
             AddNewProp("mrkTexture_s", "QUADMARK", "string", "1.0");
             AddNewProp("mrkSize", "QUADMARK", "float", "1.0");
 
-            if (Imports.Extern_IsGothic_1() == 0)
+            if (Imports.Extern_IsGothic_2() != 0)
             {
                 AddNewProp("flockMode", "WIND", "enum", "0");
                 AddNewProp("flockStrength", "WIND", "float", "0");
@@ -338,7 +338,7 @@ namespace SpacerUnion.Windows
             treeViewPFX.BeginUpdate();
 
 
-            if (Imports.Extern_IsGothic_1() == 0)
+            if (Imports.Extern_IsGothic_2() != 0)
             {
                 SetProp("m_bIsAmbientPFX", Imports.Stack_PeekInt().ToString());
                 SetProp("timeStartEnd_s", Imports.Stack_PeekString());

@@ -33,7 +33,7 @@ namespace SpacerUnion
         }
         public void UpdateLang()
         {
-            multiSelectionWindow.UpdateLanguage();
+            UpdateGroupMenu();
             ToolStripMenuFile.Text = Localizator.Get("MENU_TOP_FILE");
             toolStripMenuResetWorld.Text = Localizator.Get("MENU_TOP_RESET");
             exitToolStripMenuItem.Text = Localizator.Get("MENU_TOP_EXIT");
@@ -112,7 +112,6 @@ namespace SpacerUnion
             toolStripButtonInvisible.Text = Localizator.Get("MENU_TOP_VIEW_INVIS");
             toolStripButtonMaterial.Text = Localizator.Get("MENU_TOP_VIEW_POLYGON");
             toolStripButtonGrass.Text = Localizator.Get("MENU_TOP_VIEW_GRASS");
-            toolStripButtonMulti.Text = Localizator.Get("MENU_TOP_VIEW_MULTI");
 
             toolStripButtonMacros.Text = Localizator.Get("WIN_MACROSES");
             toolStripButtonFilter.Text = Localizator.Get("WIN_MATFILTER_FILTER_TITLE");
@@ -131,7 +130,6 @@ namespace SpacerUnion
 
             toolStripButtonMaterial.ToolTipText = toolStripButtonMaterial.Text;
             toolStripButtonGrass.ToolTipText = toolStripButtonGrass.Text;
-            toolStripButtonMulti.ToolTipText = toolStripButtonMulti.Text;
             toolStripButtonCatalog.ToolTipText = toolStripButtonCatalog.Text;
             toolStripButtonErrorReport.ToolTipText = toolStripButtonErrorReport.Text;
 
@@ -400,12 +398,17 @@ namespace SpacerUnion
                 toolStripTop.AutoSize = true;
             }
 
-            // drawn anew for this size: a stretched picture would be blurred
-            toolStripButtonGizmo.Image = GizmoIcon.Create(toolStripTop.ImageScalingSize.Height, Color.Black);
+            DrawGizmoIcon();
 
             Properties.Settings.Default.IconsUIScale = size;
 
             toolStripTop.Refresh();
+        }
+
+        // Drawn anew for every size and theme: a stretched picture would be blurred, a black one is not seen on the dark bar
+        public void DrawGizmoIcon()
+        {
+            toolStripButtonGizmo.Image = GizmoIcon.Create(toolStripTop.ImageScalingSize.Height, Theme.FgPrimary);
         }
 
         private void toolStripTextBoxScaleIconsUI_KeyPress(object sender, KeyPressEventArgs e)

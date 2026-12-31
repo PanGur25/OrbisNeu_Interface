@@ -5,11 +5,20 @@ namespace SpacerUnion.Common
 {
     public class DarkToolStripRenderer : ToolStripProfessionalRenderer
     {
-        public DarkToolStripRenderer() : base(new DarkColors()) { }
+        public DarkToolStripRenderer() : base(new DarkColors())
+        {
+            RoundedEdges = false; // the corners would be drawn light
+        }
+
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            // a white line would be drawn above the bar of the state
+            if (!(e.ToolStrip is StatusStrip)) base.OnRenderToolStripBorder(e);
+        }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = Theme.FgPrimary;
+            e.TextColor = e.Item.Enabled ? Theme.FgPrimary : Theme.FgDisabled;
             base.OnRenderItemText(e);
         }
 
@@ -17,6 +26,12 @@ namespace SpacerUnion.Common
         {
             e.ArrowColor = Theme.FgPrimary;
             base.OnRenderArrow(e);
+        }
+
+        // the mark of a switched on menu item is a black picture
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            DarkGlyphs.DrawMenuCheck(e.Graphics, e.ImageRectangle, e.Item.Enabled ? Theme.FgPrimary : Theme.FgDisabled);
         }
 
         private class DarkColors : ProfessionalColorTable
@@ -45,6 +60,21 @@ namespace SpacerUnion.Common
             public override Color ButtonSelectedHighlight        { get { return Theme.MenuHigh; } }
             public override Color ButtonSelectedHighlightBorder  { get { return Theme.Border; } }
             public override Color ButtonCheckedHighlight         { get { return Theme.MenuHigh; } }
+            public override Color ButtonCheckedGradientBegin     { get { return Theme.MenuChecked; } }
+            public override Color ButtonCheckedGradientMiddle    { get { return Theme.MenuChecked; } }
+            public override Color ButtonCheckedGradientEnd       { get { return Theme.MenuChecked; } }
+            public override Color ButtonSelectedGradientBegin    { get { return Theme.MenuHigh; } }
+            public override Color ButtonSelectedGradientMiddle   { get { return Theme.MenuHigh; } }
+            public override Color ButtonSelectedGradientEnd      { get { return Theme.MenuHigh; } }
+            public override Color ButtonPressedGradientBegin     { get { return Theme.MenuChecked; } }
+            public override Color ButtonPressedGradientMiddle    { get { return Theme.MenuChecked; } }
+            public override Color ButtonPressedGradientEnd       { get { return Theme.MenuChecked; } }
+            public override Color ButtonSelectedBorder           { get { return Theme.Accent; } }
+            public override Color OverflowButtonGradientBegin    { get { return Theme.BgPanel; } }
+            public override Color OverflowButtonGradientMiddle   { get { return Theme.BgPanel; } }
+            public override Color OverflowButtonGradientEnd      { get { return Theme.BgPanel; } }
+            public override Color GripDark                       { get { return Theme.FgMuted; } }
+            public override Color GripLight                      { get { return Theme.BgPanel; } }
             public override Color CheckBackground                { get { return Theme.MenuHigh; } }
             public override Color CheckSelectedBackground        { get { return Theme.MenuHigh; } }
             public override Color CheckPressedBackground         { get { return Theme.MenuHigh; } }

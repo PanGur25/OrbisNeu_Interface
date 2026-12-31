@@ -734,7 +734,7 @@ namespace SpacerUnion
 
                 Imports.Stack_PushString(filePath);
                 Imports.Stack_PushInt(1); // the option of how to sort the polys, 1 here for the sake of generality
-                Imports.Extern_SaveWorld(1);
+                Imports.Extern_SaveWorldCopy();
 
                 s.Stop();
 

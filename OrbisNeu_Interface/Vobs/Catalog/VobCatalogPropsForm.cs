@@ -40,11 +40,11 @@ namespace SpacerUnion.Windows
             bool statColl = checkBoxStatic.Checked;
             bool isStaticVob = checkBoxIsStaticVob.Checked;
 
-            // visualAniMode/visualAniModeStrength exist only in G2; on G1 keep 0
+            // visualAniMode/visualAniModeStrength exist only in Gothic 2; Gothic 1 and the Sequel keep 0
             int aniMode = 0;
             float aniModeStrength = 0f;
 
-            if (Imports.Extern_IsGothic_1() != 1)
+            if (Imports.Extern_IsGothic_2() != 0)
             {
                 aniMode = comboBoxVisualAniMode.SelectedIndex;
 
@@ -105,12 +105,12 @@ namespace SpacerUnion.Windows
         {
             this.textBoxValueEnter.Focus();
 
-            bool g1 = Imports.Extern_IsGothic_1() == 1;
+            bool hasWind = Imports.Extern_IsGothic_2() != 0;
 
-            labelVisualAniMode.Visible = !g1;
-            comboBoxVisualAniMode.Visible = !g1;
-            labelVisualAniModeStrength.Visible = !g1;
-            textBoxVisualAniModeStrength.Visible = !g1;
+            labelVisualAniMode.Visible = hasWind;
+            comboBoxVisualAniMode.Visible = hasWind;
+            labelVisualAniModeStrength.Visible = hasWind;
+            textBoxVisualAniModeStrength.Visible = hasWind;
 
             if (clearText)
             {

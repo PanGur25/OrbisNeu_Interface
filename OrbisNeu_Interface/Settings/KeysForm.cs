@@ -33,6 +33,8 @@ namespace SpacerUnion.Windows
 
             buttonClose.Text = Localizator.Get("BTN_APPLY");
             buttonKeysResetDefault.Text = Localizator.Get("keysResetDefault");
+            buttonOldKeys.Text = Localizator.Get("keysOldSet");
+            buttonAlternativeKeys.Text = Localizator.Get("keysAlternativeSet");
 
             if (OrbisNeu.isInit)
             {
@@ -227,21 +229,37 @@ namespace SpacerUnion.Windows
             e.Cancel = true;
         }
 
+        private static bool IsConfirmed()
+        {
+            return MessageBox.Show(Localizator.Get("confirmText"), Localizator.Get("confirmation"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK;
+        }
+
         private void buttonKeysResetDefault_Click(object sender, EventArgs e)
         {
-            DialogResult res = MessageBox.Show(Localizator.Get("confirmText"), Localizator.Get("confirmation"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
-            if (res == DialogResult.OK)
-            {
-                Imports.Extern_ResetKeysDefault();
+            if (!IsConfirmed()) return;
 
-                dataGridKeys.Rows.Clear();
-                keysTable.Clear();
-                Fill_Table();
-            }
+            Imports.Extern_ResetKeysDefault();
+            LoadKeys();
+        }
 
+        private void buttonOldKeys_Click(object sender, EventArgs e)
+        {
+            UseKeySet(0);
+        }
 
-            
+        private void buttonAlternativeKeys_Click(object sender, EventArgs e)
+        {
+            UseKeySet(1);
+        }
 
+        // A prepared set is written over the keys in the table, the user can change each of them afterwards. Undo, redo and all the
+        // other keys which are the same in both sets stay as they are
+        private void UseKeySet(int set)
+        {
+            if (!IsConfirmed()) return;
+
+            Imports.Extern_UseKeySet(set);
+            LoadKeys();
         }
     }
 }

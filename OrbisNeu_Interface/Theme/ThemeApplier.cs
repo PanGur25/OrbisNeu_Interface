@@ -9,7 +9,11 @@ namespace SpacerUnion.Common
     public static class ThemeApplier
     {
         private static readonly HashSet<GroupBox> _gbHandlers = new HashSet<GroupBox>();
-        private static readonly HashSet<TabControl> _tabHandlers = new HashSet<TabControl>();
+        private static readonly Dictionary<Control, DarkWindow> _darkWindows = new Dictionary<Control, DarkWindow>();
+        private static readonly Dictionary<Control, DarkFrame> _darkFrames = new Dictionary<Control, DarkFrame>();
+        private static readonly HashSet<Control> _nativeHooks = new HashSet<Control>();
+        private static readonly HashSet<Control> _spinnerHooks = new HashSet<Control>();
+        private static readonly Dictionary<Control, Color> _ownColors = new Dictionary<Control, Color>();
         private static readonly HashSet<Form> _shownHooks = new HashSet<Form>();
         private static readonly HashSet<Button> _btnPaintHooks = new HashSet<Button>();
         private static readonly HashSet<CheckBox> _chkPaintHooks = new HashSet<CheckBox>();
@@ -37,10 +41,6 @@ namespace SpacerUnion.Common
         private static readonly Pen _borderPen = new Pen(Color.Transparent);
         private static bool _paintResourcesDark = !Theme.IsDark;
 
-        // Disabled-state in dark mode — system default is unreadable (grey-on-grey).
-        // 165/165/165 gives clear contrast against BgPanel (45/45/48) without looking enabled.
-        private static readonly Color _dDisabledFg = Color.FromArgb(165, 165, 165);
-
         private static void EnsurePaintResources()
         {
             bool isDark = Theme.IsDark;
@@ -64,9 +64,49 @@ namespace SpacerUnion.Common
 
         private static void TryDarkenNative(Control c)
         {
-            if (!c.IsHandleCreated) return;
-            try { SetWindowTheme(c.Handle, Theme.IsDark ? "DarkMode_Explorer" : null, null); }
+            // A control on a tab which was not opened yet has no window: it gets the theme with the window
+            if (_nativeHooks.Add(c)) c.HandleCreated += delegate { SetNativeTheme(c); };
+
+            if (c.IsHandleCreated) SetNativeTheme(c);
+        }
+
+        private static void SetNativeTheme(Control c)
+        {
+            var combo = c as ComboBox;
+
+            try
+            {
+                SetWindowTheme(c.Handle, !Theme.IsDark ? null : combo != null ? "DarkMode_CFD" : "DarkMode_Explorer", null);
+
+                if (combo != null) SetWindowTheme(DarkComboBox.GetList(combo), Theme.IsDark ? "DarkMode_Explorer" : null, null);
+                if (c is ListView) SetWindowTheme(SendMessage(c.Handle, LvmGetHeader, IntPtr.Zero, IntPtr.Zero), Theme.IsDark ? "DarkMode_ItemsView" : null, null);
+            }
             catch { }
+        }
+
+        // A field without a frame lies inside something which has one
+        private static BorderStyle GetBorder(Control c, BorderStyle present)
+        {
+            if (present == BorderStyle.None) return present;
+            if (!_darkFrames.ContainsKey(c)) _darkFrames.Add(c, new DarkFrame(c));
+
+            return Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+        }
+
+        private const int LvmGetHeader = 0x101F;
+
+        // A colour which means something, such as the red of a field that must be filled in
+        private static Color GetTextColor(Control c)
+        {
+            Color own;
+
+            if (!_ownColors.TryGetValue(c, out own))
+            {
+                own = c.ForeColor;
+                _ownColors.Add(c, own);
+            }
+
+            return Theme.HasHue(own) ? Theme.Readable(own) : Theme.FgPrimary;
         }
 
         public static void Apply(Form form)
@@ -213,7 +253,7 @@ namespace SpacerUnion.Common
             foreach (Control c in parent.Controls)
             {
                 ApplyToControl(c);
-                if (c.HasChildren) ApplyRecursive(c);
+                if (c.HasChildren && !(c is UpDownBase)) ApplyRecursive(c); // the inner parts of a number field are its own
             }
         }
 
@@ -221,12 +261,14 @@ namespace SpacerUnion.Common
         {
             if (c == null) return;
 
+            if (c.ContextMenuStrip != null) ApplyToolStrip(c.ContextMenuStrip);
+
             if (c is TextBox)
             {
                 var t = (TextBox)c;
                 t.BackColor = Theme.BgInput;
                 t.ForeColor = Theme.FgPrimary;
-                t.BorderStyle = Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+                t.BorderStyle = GetBorder(t, t.BorderStyle);
                 TryDarkenNative(t);
                 return;
             }
@@ -236,7 +278,7 @@ namespace SpacerUnion.Common
                 var rt = (RichTextBox)c;
                 rt.BackColor = Theme.BgInput;
                 rt.ForeColor = Theme.FgPrimary;
-                rt.BorderStyle = Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+                rt.BorderStyle = GetBorder(rt, rt.BorderStyle);
                 TryDarkenNative(rt);
                 return;
             }
@@ -246,7 +288,7 @@ namespace SpacerUnion.Common
                 var lb = (ListBox)c;
                 lb.BackColor = Theme.BgInput;
                 lb.ForeColor = Theme.FgPrimary;
-                lb.BorderStyle = Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+                lb.BorderStyle = GetBorder(lb, lb.BorderStyle);
                 TryDarkenNative(lb);
                 return;
             }
@@ -275,10 +317,23 @@ namespace SpacerUnion.Common
                 return;
             }
 
-            if (c is NumericUpDown)
+            if (c is UpDownBase)
             {
                 c.BackColor = Theme.BgInput;
                 c.ForeColor = Theme.FgPrimary;
+                ((UpDownBase)c).BorderStyle = Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+
+                foreach (Control part in c.Controls)
+                {
+                    if (!(part is TextBox) && _spinnerHooks.Add(part)) part.Paint += DarkGlyphs.PaintSpinner;
+                }
+
+                c.Invalidate(true);
+                return;
+            }
+
+            if (c is ScrollBar)
+            {
                 TryDarkenNative(c);
                 return;
             }
@@ -290,7 +345,8 @@ namespace SpacerUnion.Common
                 // WinForms silently discards the BackColor in favor of the system visual style.
                 b.UseVisualStyleBackColor = !Theme.IsDark;
                 b.BackColor = Theme.BgPanel;
-                b.ForeColor = Theme.FgPrimary;
+                b.ForeColor = GetTextColor(b);
+                if (!Theme.IsDark) b.UseVisualStyleBackColor = true; // setting a colour has switched it off
                 if (Theme.IsDark)
                 {
                     b.FlatStyle = FlatStyle.Flat;
@@ -317,6 +373,7 @@ namespace SpacerUnion.Common
                 if (Theme.IsDark && !_chkPaintHooks.Contains(cb))
                 {
                     cb.Paint += CheckBox_PaintDisabledOverlay;
+                    cb.Paint += DarkGlyphs.PaintCheckBox;
                     cb.EnabledChanged += CheckBox_EnabledChanged;
                     _chkPaintHooks.Add(cb);
                 }
@@ -331,6 +388,7 @@ namespace SpacerUnion.Common
                 if (Theme.IsDark && !_radioPaintHooks.Contains(rb))
                 {
                     rb.Paint += RadioButton_PaintDisabledOverlay;
+                    rb.Paint += DarkGlyphs.PaintRadioButton;
                     rb.EnabledChanged += RadioButton_EnabledChanged;
                     _radioPaintHooks.Add(rb);
                 }
@@ -339,12 +397,7 @@ namespace SpacerUnion.Common
 
             if (c is MenuStrip || c is ToolStrip || c is StatusStrip)
             {
-                var ts = (ToolStrip)c;
-                ts.BackColor = Theme.BgPanel;
-                ts.ForeColor = Theme.FgPrimary;
-                var renderer = Theme.IsDark ? _darkToolStripRenderer : _lightToolStripRenderer;
-                if (!object.ReferenceEquals(ts.Renderer, renderer))
-                    ts.Renderer = renderer;
+                ApplyToolStrip((ToolStrip)c);
                 return;
             }
 
@@ -367,12 +420,7 @@ namespace SpacerUnion.Common
                 var tc = (TabControl)c;
                 tc.BackColor = Theme.BgPanel;
                 tc.ForeColor = Theme.FgPrimary;
-                if (!_tabHandlers.Contains(tc))
-                {
-                    tc.DrawMode = TabDrawMode.Normal;
-                    tc.Paint += TabControl_Paint;
-                    _tabHandlers.Add(tc);
-                }
+                if (!_darkWindows.ContainsKey(tc)) _darkWindows.Add(tc, new DarkTabControl(tc));
                 tc.Invalidate();
                 return;
             }
@@ -386,13 +434,18 @@ namespace SpacerUnion.Common
                 tp.UseVisualStyleBackColor = !Theme.IsDark;
                 tp.BackColor = Theme.BgPanel;
                 tp.ForeColor = Theme.FgPrimary;
+                if (!Theme.IsDark) tp.UseVisualStyleBackColor = true; // setting a colour has switched it off
                 return;
             }
 
             if (c is Label)
             {
                 var lbl = (Label)c;
-                lbl.ForeColor = Theme.FgPrimary;
+                lbl.ForeColor = GetTextColor(lbl);
+
+                // a background of its own, chosen for the other theme
+                if (lbl.BackColor.A == 255 && Theme.IsDark == lbl.BackColor.GetBrightness() > 0.5f) lbl.BackColor = Theme.BgPanel;
+
                 if (Theme.IsDark && !_lblPaintHooks.Contains(lbl))
                 {
                     lbl.Paint += Label_PaintDisabledOverlay;
@@ -405,6 +458,44 @@ namespace SpacerUnion.Common
             // Forms, panels — generic
             c.BackColor = Theme.BgPanel;
             c.ForeColor = Theme.FgPrimary;
+
+            if (c is TrackBar && !_darkWindows.ContainsKey(c)) _darkWindows.Add(c, new DarkTrackBar((TrackBar)c));
+            if (c is ScrollableControl && !(c is Form)) TryDarkenNative(c); // its scroll bars
+
+            var panel = c as Panel;
+
+            if (panel != null && panel.BorderStyle != BorderStyle.None && !_darkFrames.ContainsKey(c)) _darkFrames.Add(c, new DarkFrame(c));
+        }
+
+        // Menus and bars. The windows of a context menu are not among the controls of the form
+        private static void ApplyToolStrip(ToolStrip ts)
+        {
+            ts.BackColor = Theme.BgPanel;
+            ts.ForeColor = Theme.FgPrimary;
+
+            ToolStripRenderer renderer = Theme.IsDark ? _darkToolStripRenderer : _lightToolStripRenderer;
+
+            if (!object.ReferenceEquals(ts.Renderer, renderer)) ts.Renderer = renderer;
+
+            ApplyToFields(ts.Items);
+        }
+
+        private static void ApplyToFields(ToolStripItemCollection items)
+        {
+            foreach (ToolStripItem item in items)
+            {
+                if (item is ToolStripTextBox || item is ToolStripComboBox)
+                {
+                    item.BackColor = Theme.BgInput;
+                    item.ForeColor = Theme.FgPrimary;
+                }
+
+                if (item is ToolStripButton) item.BackColor = Theme.BgPanel;
+
+                var parent = item as ToolStripDropDownItem;
+
+                if (parent != null) ApplyToFields(parent.DropDownItems);
+            }
         }
 
         // ---- ComboBox (DropDownList variant ignores BackColor without OwnerDraw) ---
@@ -434,14 +525,9 @@ namespace SpacerUnion.Common
                 cb.DrawMode = DrawMode.Normal;
                 _cbOwnerDrawApplied.Remove(cb);
             }
-            TryDarkenCombo(cb);
-        }
+            if (cb.DropDownStyle != ComboBoxStyle.Simple && !_darkWindows.ContainsKey(cb)) _darkWindows.Add(cb, new DarkComboBox(cb));
 
-        private static void TryDarkenCombo(Control c)
-        {
-            if (!c.IsHandleCreated) return;
-            try { SetWindowTheme(c.Handle, Theme.IsDark ? "DarkMode_CFD" : null, null); }
-            catch { }
+            TryDarkenNative(cb);
         }
 
         private static void ComboBox_DrawItem(object sender, DrawItemEventArgs e)
@@ -449,7 +535,8 @@ namespace SpacerUnion.Common
             if (!Theme.IsDark) { e.DrawBackground(); return; }
             EnsurePaintResources();
             var cb = (ComboBox)sender;
-            bool selected = (e.State & DrawItemState.Selected) != 0;
+            // the closed list shows its text without the mark of a chosen line
+            bool selected = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
             e.Graphics.FillRectangle(selected ? _accentBrush : _inputBrush, e.Bounds);
             string text = (e.Index >= 0 && e.Index < cb.Items.Count)
                 ? cb.GetItemText(cb.Items[e.Index])
@@ -463,33 +550,28 @@ namespace SpacerUnion.Common
 
         private static void ApplyDataGridView(DataGridView dgv)
         {
-            if (Theme.IsDark)
+            Color chosen = Theme.IsDark ? Theme.Accent : SystemColors.Highlight;
+            Color chosenText = Theme.IsDark ? Theme.FgPrimary : SystemColors.HighlightText;
+
+            dgv.BackgroundColor = Theme.IsDark ? Theme.BgInput : SystemColors.ButtonHighlight;
+            dgv.GridColor = Theme.IsDark ? Theme.Border : SystemColors.ControlDark;
+            dgv.BorderStyle = BorderStyle.FixedSingle;
+            dgv.EnableHeadersVisualStyles = !Theme.IsDark;
+
+            SetCellColors(dgv.DefaultCellStyle, Theme.BgInput, Theme.FgPrimary, chosen, chosenText);
+
+            foreach (var header in new[] { dgv.ColumnHeadersDefaultCellStyle, dgv.RowHeadersDefaultCellStyle })
             {
-                dgv.BackgroundColor = Theme.BgInput;
-                dgv.GridColor = Theme.Border;
-                dgv.BorderStyle = BorderStyle.FixedSingle;
-                dgv.EnableHeadersVisualStyles = false;
-
-                dgv.DefaultCellStyle.BackColor = Theme.BgInput;
-                dgv.DefaultCellStyle.ForeColor = Theme.FgPrimary;
-                dgv.DefaultCellStyle.SelectionBackColor = Theme.Accent;
-                dgv.DefaultCellStyle.SelectionForeColor = Theme.FgPrimary;
-
-                dgv.ColumnHeadersDefaultCellStyle.BackColor = Theme.BgPanel;
-                dgv.ColumnHeadersDefaultCellStyle.ForeColor = Theme.FgPrimary;
-                dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.BgPanel;
-                dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.FgPrimary;
-
-                dgv.RowHeadersDefaultCellStyle.BackColor = Theme.BgPanel;
-                dgv.RowHeadersDefaultCellStyle.ForeColor = Theme.FgPrimary;
-                dgv.RowHeadersDefaultCellStyle.SelectionBackColor = Theme.BgPanel;
-                dgv.RowHeadersDefaultCellStyle.SelectionForeColor = Theme.FgPrimary;
+                SetCellColors(header, Theme.BgPanel, Theme.FgPrimary, Theme.IsDark ? Theme.BgPanel : chosen, chosenText);
             }
-            else
-            {
-                dgv.BackgroundColor = SystemColors.ButtonHighlight;
-                dgv.EnableHeadersVisualStyles = true;
-            }
+        }
+
+        private static void SetCellColors(DataGridViewCellStyle style, Color back, Color text, Color chosen, Color chosenText)
+        {
+            style.BackColor = back;
+            style.ForeColor = text;
+            style.SelectionBackColor = chosen;
+            style.SelectionForeColor = chosenText;
         }
 
         // ---- TreeView (selection-highlight readable in dark mode) ------------------
@@ -498,15 +580,12 @@ namespace SpacerUnion.Common
         {
             tv.BackColor = Theme.BgInput;
             tv.ForeColor = Theme.FgPrimary;
-            tv.BorderStyle = Theme.IsDark ? BorderStyle.FixedSingle : BorderStyle.Fixed3D;
+            tv.BorderStyle = GetBorder(tv, tv.BorderStyle);
             ApplyImageListToDark(tv.ImageList);
             // OwnerDrawText repaints every visible node in managed code whenever the tree changes.
             // Large vob trees therefore stall on insert/remove/parent changes in dark mode.
             // Native rendering keeps the dark colors above while handling invalidation efficiently.
-            // Group selection draws node labels itself so multiple members can stay highlighted.
-            var groupTree = tv as GroupSelectionTreeView;
-            tv.DrawMode = groupTree != null && groupTree.GroupMode
-                ? TreeViewDrawMode.OwnerDrawText : TreeViewDrawMode.Normal;
+            tv.DrawMode = TreeViewDrawMode.Normal;
             TryDarkenNative(tv);
         }
 
@@ -569,9 +648,9 @@ namespace SpacerUnion.Common
         {
             lv.BackColor = Theme.BgInput;
             lv.ForeColor = Theme.FgPrimary;
+            lv.BorderStyle = GetBorder(lv, lv.BorderStyle);
             if (Theme.IsDark)
             {
-                lv.BorderStyle = BorderStyle.FixedSingle;
                 lv.OwnerDraw = true;
                 if (!_lvHandlers.Contains(lv))
                 {
@@ -583,7 +662,6 @@ namespace SpacerUnion.Common
             }
             else
             {
-                lv.BorderStyle = BorderStyle.Fixed3D;
                 // OwnerDraw is only needed for the dark palette. Returning to native drawing avoids
                 // invoking three managed callbacks for every visible cell in light mode.
                 if (_lvHandlers.Contains(lv))
@@ -709,7 +787,7 @@ namespace SpacerUnion.Common
                 e.Graphics.FillRectangle(bg, lbl.ClientRectangle);
 
             TextRenderer.DrawText(e.Graphics, lbl.Text, lbl.Font, lbl.ClientRectangle,
-                _dDisabledFg, AlignToFlags(lbl.TextAlign));
+                Theme.FgDisabled, AlignToFlags(lbl.TextAlign));
         }
 
         private static void Button_PaintDisabledOverlay(object sender, PaintEventArgs e)
@@ -721,7 +799,7 @@ namespace SpacerUnion.Common
             var g = e.Graphics;
             g.FillRectangle(_panelBrush, 0, 0, b.Width, b.Height);
             g.DrawRectangle(_borderPen, 0, 0, b.Width - 1, b.Height - 1);
-            TextRenderer.DrawText(g, b.Text, b.Font, b.ClientRectangle, _dDisabledFg,
+            TextRenderer.DrawText(g, b.Text, b.Font, b.ClientRectangle, Theme.FgDisabled,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
@@ -737,7 +815,7 @@ namespace SpacerUnion.Common
             var textRect = new Rectangle(textX, 0, textW, cb.Height);
             using (var bg = new SolidBrush(cb.BackColor))
                 e.Graphics.FillRectangle(bg, textRect);
-            TextRenderer.DrawText(e.Graphics, cb.Text, cb.Font, textRect, _dDisabledFg,
+            TextRenderer.DrawText(e.Graphics, cb.Text, cb.Font, textRect, Theme.FgDisabled,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.WordBreak);
         }
 
@@ -752,7 +830,7 @@ namespace SpacerUnion.Common
             var textRect = new Rectangle(textX, 0, textW, rb.Height);
             using (var bg = new SolidBrush(rb.BackColor))
                 e.Graphics.FillRectangle(bg, textRect);
-            TextRenderer.DrawText(e.Graphics, rb.Text, rb.Font, textRect, _dDisabledFg,
+            TextRenderer.DrawText(e.Graphics, rb.Text, rb.Font, textRect, Theme.FgDisabled,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.WordBreak);
         }
 
@@ -786,51 +864,12 @@ namespace SpacerUnion.Common
                 else
                     using (var bg = new SolidBrush(gb.BackColor))
                         g.FillRectangle(bg, textRect);
-                Color titleColor = gb.Enabled ? gb.ForeColor : _dDisabledFg;
+                Color titleColor = gb.Enabled ? gb.ForeColor : Theme.FgDisabled;
                 if (gb.Enabled && gb.ForeColor == Theme.FgPrimary)
                     g.DrawString(gb.Text, gb.Font, _foregroundBrush, 8, 0);
                 else
                     using (var fg = new SolidBrush(titleColor))
                         g.DrawString(gb.Text, gb.Font, fg, 8, 0);
-            }
-        }
-
-        private static void TabControl_Paint(object sender, PaintEventArgs e)
-        {
-            if (!Theme.IsDark) return;  // light mode: let WinForms draw with visual styles
-
-            var tc = (TabControl)sender;
-            var g = e.Graphics;
-
-            // 1. Fill the FULL control rectangle, NOT tc.ClientRectangle — for TabControl, ClientRectangle
-            //    excludes the tab strip and a sliver of border around the TabPage area on most Windows
-            //    versions, leaving white slivers behind the headers and around the page perimeter.
-            //    TabPages overdraw their own area afterwards (see TabPage branch in ApplyToControl), so
-            //    over-fill here is harmless.
-            EnsurePaintResources();
-            g.FillRectangle(_panelBrush, 0, 0, tc.Width, tc.Height);
-
-            // 2. Draw each tab header on top
-            for (int i = 0; i < tc.TabCount; i++)
-            {
-                var rect = tc.GetTabRect(i);
-                var page = tc.TabPages[i];
-
-                g.FillRectangle(i == tc.SelectedIndex ? _menuHighlightBrush : _panelBrush, rect);
-                g.DrawRectangle(_borderPen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
-                var size = g.MeasureString(page.Text, tc.Font);
-                g.DrawString(page.Text, tc.Font, _foregroundBrush,
-                    rect.Left + (rect.Width - size.Width) / 2,
-                    rect.Top + (rect.Height - size.Height) / 2);
-            }
-
-            // 3. Border around the displayed TabPage area
-            if (tc.TabCount > 0 && tc.SelectedIndex >= 0)
-            {
-                var pageRect = tc.GetTabRect(tc.SelectedIndex);
-                var contentTop = pageRect.Bottom;
-                var contentRect = new Rectangle(0, contentTop, tc.Width - 1, tc.Height - contentTop - 1);
-                g.DrawRectangle(_borderPen, contentRect);
             }
         }
     }

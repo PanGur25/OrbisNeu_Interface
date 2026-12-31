@@ -118,7 +118,6 @@
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripButtonMaterial = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonGrass = new System.Windows.Forms.ToolStripButton();
-            this.toolStripButtonMulti = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonNoGrass = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonMacros = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonFilter = new System.Windows.Forms.ToolStripButton();
@@ -769,7 +768,6 @@
             this.toolStripSeparator2,
             this.toolStripButtonMaterial,
             this.toolStripButtonGrass,
-            this.toolStripButtonMulti,
             this.toolStripButtonNoGrass,
             this.toolStripButtonMacros,
             this.toolStripButtonFilter,
@@ -932,16 +930,6 @@
             this.toolStripButtonGrass.Size = new System.Drawing.Size(23, 22);
             this.toolStripButtonGrass.Text = "Objects sower";
             this.toolStripButtonGrass.Click += new System.EventHandler(this.toolStripButtonGrass_Click);
-            // 
-            // toolStripButtonMulti
-            // 
-            this.toolStripButtonMulti.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButtonMulti.Image = ((System.Drawing.Image)(resources.GetObject("toolStripButtonMulti.Image")));
-            this.toolStripButtonMulti.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButtonMulti.Name = "toolStripButtonMulti";
-            this.toolStripButtonMulti.Size = new System.Drawing.Size(23, 22);
-            this.toolStripButtonMulti.Text = "Multi selection mode";
-            this.toolStripButtonMulti.Click += new System.EventHandler(this.toolStripButtonMulti_Click);
             // 
             // toolStripButtonNoGrass
             // 
@@ -1171,7 +1159,6 @@
         public System.Windows.Forms.ToolStripMenuItem wIREToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton toolStripButtonGrass;
         public System.Windows.Forms.ToolStripMenuItem saveUncZenToolStrip;
-        private System.Windows.Forms.ToolStripButton toolStripButtonMulti;
         public System.Windows.Forms.ToolStripMenuItem toolStripMenuExtractMesh;
         private System.Windows.Forms.ToolStripMenuItem testCoordsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem WinPosMenu;
@@ -1181,8 +1168,8 @@
         private System.Windows.Forms.ToolStripMenuItem stripSpecialFormVobsVisuals;
         public System.Windows.Forms.ToolStripMenuItem stripSpecialFunctions;
         private System.Windows.Forms.ToolStripButton toolStripButtonNoGrass;
-        private System.Windows.Forms.ToolStripButton toolStripButtonMacros;
-        private System.Windows.Forms.ToolStripButton toolStripButtonFilter;
+        public System.Windows.Forms.ToolStripButton toolStripButtonMacros;
+        public System.Windows.Forms.ToolStripButton toolStripButtonFilter;
         private System.Windows.Forms.ToolStripMenuItem preset2ToolStripMenuItem;
         private System.Windows.Forms.ToolStripTextBox toolStripTextTimeSet;
         public System.Windows.Forms.ToolStripButton toolStripButtonMaterial;

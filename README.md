@@ -49,17 +49,16 @@ Next to it:
 
 | Path | Contents |
 | --- | --- |
-| `docs` | guide to the group selection: [English](docs/GROUP_SELECTION.md), [Polish](docs/GROUP_SELECTION.pl.md) |
-| `tests` | tests of the group selection |
+| `tests` | checks of the list of mods |
 
 A large window is split into several files of one class, for example `ObjTree.cs`, `ObjTree.Nodes.cs`, `ObjTree.QuickList.cs`.
 
 ## Tests
 
-Run from an x86 Visual Studio Developer Command Prompt after the build:
+Run after the build:
 
 ```bat
-tests\run-interface-selection-tests.cmd
+tests\run-tests.cmd
 ```
 
 The .NET Framework 4.0 reference assemblies are needed. If they are not in the standard folder, set `NET40_REFERENCE_PATH`.
@@ -67,7 +66,6 @@ The .NET Framework 4.0 reference assemblies are needed. If they are not in the s
 ## Origins
 
 Based on [SpacerNET_Interface](https://github.com/postm1/SpacerNET_Interface) by Liker.
-The group selection comes from the [fork](https://github.com/Bezimienny111/SpacerNET_Interface) by Bezimienny111.
 
 ## License
 

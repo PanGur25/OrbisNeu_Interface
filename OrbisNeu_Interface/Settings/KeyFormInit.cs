@@ -424,6 +424,30 @@ namespace SpacerUnion.Windows
             row = new string[] { "VOB_CUT", Localizator.Get("VOB_CUT"), "" };
             dataGridKeys.Rows.Add(row);
 
+            row = new string[] { "GROUP_SAME", Localizator.Get("GROUP_SAME"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_CHILDREN", Localizator.Get("GROUP_CHILDREN"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_HIDE", Localizator.Get("GROUP_HIDE"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_SHOW", Localizator.Get("GROUP_SHOW"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_ALIGN_X", Localizator.Get("GROUP_ALIGN_X"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_ALIGN_Y", Localizator.Get("GROUP_ALIGN_Y"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "GROUP_ALIGN_Z", Localizator.Get("GROUP_ALIGN_Z"), "" };
+            dataGridKeys.Rows.Add(row);
+
+            row = new string[] { "FASTKEY_SAVE_ZEN", Localizator.Get("QUICK_SAVE_KEY"), "" };
+            dataGridKeys.Rows.Add(row);
+
             row = new string[] { "UNDO", Localizator.Get("HISTORY_KEY_UNDO"), "" };
             dataGridKeys.Rows.Add(row);
 

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SpacerUnion.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -47,6 +48,11 @@ namespace SpacerUnion
         public bool moreThanZero;
 
         public bool selectedForSearch;
+
+        // Several selected vobs, see PropertiesWin.Group.cs
+        public bool differs;   // the vobs have different values
+        public bool differed;  // the same before the user has touched it
+        public bool isTouched; // the user has given a new one
 
         public CProperty()
         {
@@ -128,7 +134,7 @@ namespace SpacerUnion
                 oldValueInit = true;
             }
 
-            return result;
+            return differs ? "<" + Localizator.Get("PROPS_DIFFERENT") + ">" : result;
         }
 
         public void SetTypePFXEditor(string dtw)

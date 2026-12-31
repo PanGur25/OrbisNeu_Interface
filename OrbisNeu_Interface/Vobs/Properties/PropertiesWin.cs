@@ -155,6 +155,7 @@ namespace SpacerUnion
         {
             props.Clear();
             folders.Clear();
+            groupCount = 0;
 
             currentFolderName = "";
             vobHasContainer = false;
@@ -729,6 +730,7 @@ namespace SpacerUnion
                 if (prop.type == TPropEditType.PETbool)
                 {
                     prop.value = prop.value == "0" ?  "1" : "0"; ;
+                    Touch(prop);
 
                     node.Text = prop.Name + ": " + prop.ShowValue();
 
@@ -752,6 +754,7 @@ namespace SpacerUnion
                     }
 
                     prop.value = currentIndex.ToString();
+                    Touch(prop);
 
                     node.Text = prop.Name + ": " + prop.ShowValue();
 
@@ -833,6 +836,11 @@ namespace SpacerUnion
         }
         private void buttonApply_Click(object sender, EventArgs e)
         {
+            if (IsGroupShown)
+            {
+                ApplyToGroup();
+                return;
+            }
 
             if (isItemSelected)
             {
@@ -1034,9 +1042,27 @@ namespace SpacerUnion
         }
         private void treeViewProp_AfterSelect(object sender, TreeViewEventArgs e)
         {
+            ShowField(e.Node);
+        }
 
-           // ConsoleEx.WriteLineRed("treeViewProp_AfterSelect");
-            TreeNode node = e.Node;
+        private void ShowField(TreeNode node)
+        {
+            bool wasFilling = isFillingField;
+
+            isFillingField = true;
+
+            try
+            {
+                FillField(node);
+            }
+            finally
+            {
+                isFillingField = wasFilling;
+            }
+        }
+
+        private void FillField(TreeNode node)
+        {
             int index = 0;
 
             if (node.Tag != null && node.Tag.ToString() != Constants.TAG_FOLDER)
@@ -1148,6 +1174,8 @@ namespace SpacerUnion
                         comboBoxPropsEnum.SelectedIndex = prop.value == "1" ? 1 : 0;
                     }
 
+                    ClearFieldIfDiffers(prop);
+
 
 
 
@@ -1204,6 +1232,10 @@ namespace SpacerUnion
 
         private void textBoxString_TextChanged(object sender, EventArgs e)
         {
+            if (IsGroupShown && isFillingField)
+            {
+                return;
+            }
 
             if (isItemSelected)
             {
@@ -1305,6 +1337,7 @@ namespace SpacerUnion
                     }
 
                     prop.value = textTry;
+                    Touch(prop);
                     node.Text = prop.Name + ": " + prop.ShowValue();
                     buttonApplyOnVob.Enabled = true;
                     buttonRestoreVobProp.Enabled = true;
@@ -1337,6 +1370,12 @@ namespace SpacerUnion
                     CProperty prop = props[index];
 
                     //ConsoleEx.WriteLineRed(prop.Name + " " + prop.ShowValue() + " " + node.Text + " " + node.Tag);
+
+                    if (IsGroupShown)
+                    {
+                        RestoreGroupField(prop);
+                        return;
+                    }
 
                     prop.value = prop.backup_value;
                     node.Text = prop.Name + ": " + prop.ShowValue();
@@ -1373,6 +1412,11 @@ namespace SpacerUnion
 
         private void ChangeVecDataTextBox(object sender, EventArgs e)
         {
+            if (IsGroupShown && isFillingField)
+            {
+                return;
+            }
+
             TreeNode node = treeViewProp.SelectedNode;
             TextBox textBox = sender as TextBox;
             int index = 0;
@@ -1393,6 +1437,7 @@ namespace SpacerUnion
                     CProperty prop = props[index];
 
                     prop.value = textBoxVec0.Text.Trim() + " " + textBoxVec1.Text.Trim() + " " + textBoxVec2.Text.Trim();
+                    Touch(prop);
 
                     node.Text = prop.Name + ": " + prop.ShowValue();
 
@@ -1578,6 +1623,7 @@ namespace SpacerUnion
             
 
             props[containsIndex].value = final;
+            Touch(props[containsIndex]);
             textBoxString.Text = final;
             props[containsIndex].ownNode.Text = props[containsIndex].Name + ": " + props[containsIndex].ShowValue();
 
@@ -1671,6 +1717,7 @@ namespace SpacerUnion
                             if (prop.type == TPropEditType.PETstring)
                             {
                                 prop.value = fileName.ToUpper();
+                                Touch(prop);
                                 prop.ownNode.Text = prop.Name + ": " + prop.ShowValue();
                                 textBoxString.Text = prop.value;
 
@@ -1710,6 +1757,11 @@ namespace SpacerUnion
 
         private void comboBoxPropsEnum_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (IsGroupShown && isFillingField)
+            {
+                return;
+            }
+
             TreeNode node = OrbisNeu.propWin.treeViewProp.SelectedNode;
 
             if (node != null)
@@ -1728,6 +1780,7 @@ namespace SpacerUnion
                         if (prop.type == TPropEditType.PETenum)
                         {
                             prop.value = comboBoxPropsEnum.SelectedIndex.ToString();
+                            Touch(prop);
                             prop.ownNode.Text = prop.Name + ": " + prop.ShowValue();
                             buttonApplyOnVob.Enabled = true;
                             buttonRestoreVobProp.Enabled = true;
@@ -1735,6 +1788,7 @@ namespace SpacerUnion
                         else if (prop.type == TPropEditType.PETbool)
                         {
                             prop.value = comboBoxPropsEnum.SelectedIndex.ToString();
+                            Touch(prop);
                             prop.ownNode.Text = prop.Name + ": " + prop.ShowValue();
                             buttonApplyOnVob.Enabled = true;
                             buttonRestoreVobProp.Enabled = true;
